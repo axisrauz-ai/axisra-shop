@@ -83,7 +83,8 @@ async def state(request) -> web.Response:
     cats = await db.pool.fetch("SELECT * FROM categories WHERE active OR $1 ORDER BY sort,id", admin)
     prods = await db.pool.fetch("SELECT * FROM products WHERE active ORDER BY sort,id")
     orders = await db.pool.fetch(
-        "SELECT id,kind,title,price,status,created, data->>'number' AS number FROM orders "
+        "SELECT id,kind,title,price,status,created, data->>'number' AS number, "
+        "data->>'code' AS code, data->>'target' AS target FROM orders "
         "WHERE user_id=$1 ORDER BY id DESC LIMIT 30", user["id"])
     topup = await db.pool.fetchrow(
         "SELECT id,pay_amount,status FROM topups WHERE user_id=$1 AND status='waiting' "
@@ -280,7 +281,7 @@ async def admin_api(request) -> web.Response:
         if bal is None:
             raise Fail("Balans yetarli emas yoki foydalanuvchi topilmadi")
         sign = "qo'shildi" if delta > 0 else "yechildi"
-        await tg.say(uid, f"💰 Balansingizdan admin tomonidan {tg.money(abs(delta))} {sign}.\nBalans: {tg.money(bal)}")
+        await tg.notify(uid, f"💰 Admin balansingizga o'zgartirish kiritdi: {tg.money(abs(delta))} {sign}.")
     elif action == "orders":
         out["orders"] = rows(await q.fetch(
             "SELECT o.id,o.kind,o.title,o.price,o.status,o.created,o.user_id,u.username,u.name,o.data->>'target' target "
@@ -380,6 +381,14 @@ async def health(_):
     return web.Response(text="ok")
 
 
+async def logo(request):
+    """Ixtiyoriy: GitHub'ga roblox.png / pubg.png qo'yilsa, ilovada shu rasm chiqadi."""
+    path = ROOT / f"{request.match_info['name']}.png"
+    if not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path)
+
+
 async def recover():
     """Server qayta ishga tushganda yarim qolgan avto buyurtmalar adminga o'tadi (ikki marta yubormaslik uchun)."""
     for r in await db.pool.fetch("SELECT id FROM orders WHERE status='processing'"):
@@ -392,6 +401,7 @@ def make_app() -> web.Application:
     app = web.Application(middlewares=[api_guard], client_max_size=12 * 1024 * 1024)
     app.router.add_get("/", index)
     app.router.add_get("/health", health)
+    app.router.add_get("/logo/{name:roblox|pubg}.png", logo)
     app.router.add_post("/api/state", state)
     app.router.add_post("/api/check_user", check_user)
     app.router.add_post("/api/buy", buy)
