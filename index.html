@@ -38,6 +38,34 @@ h2{font-size:13px;color:var(--sub);text-transform:uppercase;font-weight:500;marg
 .tile{background:var(--card);border-radius:22px;padding:18px 12px;text-align:center;animation:pop .45s cubic-bezier(.2,1.3,.4,1) backwards}
 .tile b{display:block;margin-top:8px;font-size:15px}.tile small{color:var(--sub);font-size:12px}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex:none}
+.app-ic{width:58px;height:58px;border-radius:15px;display:inline-grid;place-items:center;color:#fff;font-size:32px;position:relative;overflow:hidden;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.app-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.app-ic.big{width:100px;height:100px;border-radius:26px;font-size:56px;animation:float 3s ease-in-out infinite}
+.app-ic.sm{width:30px;height:30px;border-radius:8px;font-size:18px;box-shadow:none}
+.tile,.radio{position:relative}
+.tile::before,.radio::before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:20px;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(70,125,215,.55));
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 18' preserveAspectRatio='none'%3E%3Cpath d='M2 9C8 1 22 2 30 5C42-1 58 1 68 5C82 0 96 1 104 5C118 0 136 1 144 6C152 4 160 7 157 10C152 13 148 8 143 11C140 17 133 17 131 11C122 8 112 13 104 10C98 9 96 15 90 14C84 13 86 9 76 10C64 8 56 13 46 10C43 18 34 18 32 11C24 8 18 12 12 10C7 13 0 12 2 9Z' fill='%23f4f9ff' stroke='%23a9ccff' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.grid{row-gap:18px}
+.marq{overflow:hidden;margin:6px -16px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq div{display:flex;width:max-content;animation:marq 34s linear infinite}
+.marq.rev div{animation-direction:reverse;animation-duration:40s}
+.marq span{display:flex;align-items:center;gap:7px;background:var(--card);border-radius:99px;padding:9px 14px;margin-right:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.marq .ic{font-size:18px;color:#af52de}
+@keyframes marq{to{transform:translateX(-50%)}}
+.orb{width:120px;height:120px;margin:0 auto;position:relative;animation:float 3s ease-in-out infinite}
+.orb::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--glow);filter:blur(26px);opacity:.55;animation:pulse 2.2s ease-in-out infinite}
+.orb svg{position:relative;width:100%;height:100%}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.8}}
+.spark .ic{fill:#ffcc00;stroke:none}
+.steps{display:flex;gap:6px;margin:14px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--fill)}.steps i.on{background:var(--green)}
+.steps i.now{background:linear-gradient(90deg,var(--green),var(--fill));background-size:200% 100%;animation:run 1.2s linear infinite}
+@keyframes run{to{background-position:-200% 0}}
+.secret{background:var(--fill);border-radius:16px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.secret b{display:block;font-size:22px;word-break:break-all;user-select:text}.secret small{color:var(--sub)}
+.copy{background:var(--fill);color:var(--blue);border-radius:11px;width:40px;height:40px;display:grid;place-items:center;font-size:20px;flex:none}
+.cc .copy{background:rgba(255,255,255,.2);color:#fff}
+.dotn{position:absolute;margin-left:8px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 .emo{width:56px;height:56px;display:inline-grid;place-items:center;font-size:44px;line-height:1;vertical-align:middle;flex:none}
 .emo img{width:100%;height:100%}
 .emo.big{width:108px;height:108px;font-size:84px;animation:float 3s ease-in-out infinite}
@@ -78,7 +106,7 @@ h2{font-size:13px;color:var(--sub);text-transform:uppercase;font-weight:500;marg
 .warn{background:rgba(255,149,0,.14);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
 .info{white-space:pre-line;font-size:14px}
 .cc{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#1c1c3c,#3a3a8c 60%,#0a84ff);box-shadow:0 14px 34px rgba(30,50,160,.35)}
-.cc .num{font:600 22px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:1px;margin:22px 0 12px;word-break:break-all}
+.cc .num{font:600 clamp(17px,5.3vw,22px)/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:.5px;word-break:break-all}
 .cc .mini{background:rgba(255,255,255,.2);color:#fff}
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;background:var(--glass);
@@ -114,20 +142,44 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const money = n => num(n) + " so'm";
-const emo = (code, cls = "") => {
-  if (!/^[0-9a-f_]{4,}$/.test(code)) return `<span class="emo ${cls}">${esc(code)}</span>`;
-  const ch = String.fromCodePoint(...code.split("_").map(x => parseInt(x, 16)));
-  return `<span class="emo ${cls}"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp" alt="${ch}" onerror="this.replaceWith(this.alt)"></span>`;
+const P = {
+  home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", list: "M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6",
+  card: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h4",
+  gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  copy: "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 9V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3",
+  star: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.700000l-5.400000 2.9 1.100000-6L3.200000 9.400000l6.100000-.8z", gem: "M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z",
+  coin: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9.5 9.5h5v5h-5z", aim: "M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 2v6M12 16v6M2 12h6M16 12h6",
+  phone: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10.500000 18.500000h3", gift: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500000S10 2 12 7c2-5 5-4 5-2.500000S15 7 12 7",
+  chat: "M4 5h16v11H9l-5 4z", tree: "M12 2l5 7h-3l5 7h-5v0H10H5l5-7H7zM12 16v5", bolt: "M13 2 4 14h7l-1 8 9-12h-7z", up: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  down: "M12 4v12M7 11l5 5 5-5M4 20h16", mic: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4", x2: "M4 8l6 8M10 8l-6 8M14 10c0-3 6-3 6 0 0 2-6 4-6 6h6",
+  noads: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M6 6l12 12", smile: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 14c2 3 6 3 8 0M9 9v1M15 9v1",
+  heart: "M12 20S3 14.500000 3 8.500000C3 4 9 3 12 7c3-4 9-3 9 1.500000C21 14.500000 12 20 12 20z", globe: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18",
+  folder: "M3 6h6l2 2h10v11H3z", badge: "M12 3l2 2h3v3l3 4-3 4v3h-3l-2 2-2-2H7v-3l-3-4 3-4V5h3zM9 12l2 2 4-4", play: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 8.500000l6 3.500000-6 3.500000z",
+  brush: "M14 4l6 6-8 8-6-6zM6 12c-3 2-1 5-3 8 3 1 7 0 9-2", check: "M5 13l4 4L19 7", clock: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2",
+  warn: "M12 3 2 20h20zM12 9v5M12 17v.5", money: "M3 6h18v12H3zM9.500000 12a2.500000 2.500000 0 1 0 5 0 2.500000 2.500000 0 1 0-5 0", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  refresh: "M20 11a8 8 0 1 0-2 6M20 4v7h-7", box: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8", users: "M5 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 21c0-9 14-9 14 0M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2", send: "M21 3 3 11l7 3 3 7zM10 14l11-11",
 };
+const ic = (n, style = "") => `<svg class="ic" viewBox="0 0 24 24" style="${style}"><path d="${P[n] || P.gift}"/></svg>`;
+const LOOK = {stars: ["star", "#ffb300,#ff7a00"], premium: ["gem", "#5e5ce6,#bf5af2"], roblox: ["coin", "#48484a,#1c1c1e"],
+  pubg: ["aim", "#f7a600,#8a5a00"], number: ["phone", "#34c759,#0a8f4a"], custom: ["gift", "#ff375f,#ff9f0a"]};
+// Kategoriya belgisi; roblox.png / pubg.png yuklangan bo'lsa o'sha rasm ustiga chiqadi
+const appIcon = (kind, cls = "") => { const [i, g] = LOOK[kind] || LOOK.custom;
+  return `<span class="app-ic ${cls}" style="background:linear-gradient(145deg,${g})">${ic(i)}${kind === "roblox" || kind === "pubg" ? `<img src="/logo/${kind}.png" alt="" onerror="this.remove()">` : ""}</span>` };
+const bigIcon = (n, color, cls = "big") => `<span class="app-ic ${cls}" style="background:${color}">${ic(n)}</span>`;
+const orb = (kind) => kind === "stars"
+  ? `<div class="orb" style="--glow:#ffb300"><svg viewBox="0 0 24 24"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe259"/><stop offset=".5" stop-color="#ffb300"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs><path d="${P.star}" fill="url(#gs)" stroke="url(#gs)" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`
+  : `<div class="orb" style="--glow:#af52de"><svg viewBox="0 0 24 24"><defs><linearGradient id="gp" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0a84ff"/><stop offset=".5" stop-color="#af52de"/><stop offset="1" stop-color="#ff375f"/></linearGradient></defs><path d="${P.star}" fill="url(#gp)" stroke="url(#gp)" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
+const copyBtn = t => `<button class="copy" aria-label="Nusxalash" onclick="copy('${esc(t)}')">${ic("copy")}</button>`;
 const flag = (cc, cls = "") => `<img class="flag ${cls}" src="https://flagcdn.com/w160/${encodeURIComponent(cc)}.png" alt="${esc(cc.toUpperCase())}">`;
 
-let S, tab = "home", page = null, adminTab = "stats", premiumId = null, form = {};
+let actions = 0, S, tab = "home", page = null, adminTab = "stats", premiumId = null, draft = {};
 
 const haptic = t => { try { t === "tap" ? TG.HapticFeedback.impactOccurred("light") : TG.HapticFeedback.notificationOccurred(t) } catch (e) {} };
 let toastTimer;
 function toast(msg, type = "success") {
   const t = $("#toast");
-  t.textContent = (type === "error" ? "⚠️ " : "✅ ") + msg;
+  t.innerHTML = ic(type === "error" ? "warn" : "check", `color:var(--${type === "error" ? "orange" : "green"});margin-right:8px;font-size:18px`) + esc(msg);
   t.classList.add("show"); haptic(type);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
 }
@@ -147,7 +199,7 @@ async function guard(btn, fn) {
   try { await fn() } catch (e) { e.message === "NO_MONEY" ? noMoney() : toast(e.message, "error") }
   finally { if (btn) btn.disabled = false }
 }
-async function load() { S = await api("state"); render() }
+async function load() { actions++; S = await api("state"); render() }
 
 /* ---------- umumiy ---------- */
 function sheet(html) {
@@ -159,22 +211,17 @@ function sheet(html) {
   document.body.append(v);
   syncBack();
 }
-function closeSheet() { $(".veil")?.remove(); syncBack() }
+function closeSheet() { $(".veil")?.remove(); viewing = null; syncBack() }
 function syncBack() { try { (page || $(".veil")) ? TG.BackButton.show() : TG.BackButton.hide() } catch (e) {} }
 function goBack() { if ($(".veil")) return closeSheet(); page = null; render(); scrollTo(0, 0) }
 function go(t, p = null) { tab = t; page = p; closeSheet(); render(); scrollTo(0, 0); haptic("tap") }
 function noMoney() {
-  sheet(`<div class="center">${emo("1f4b0", "big")}<h3>Balans yetarli emas</h3><p style="color:var(--sub)">Balansingiz: ${money(S.user.balance)}</p></div>
+  sheet(`<div class="center">${bigIcon("money", "var(--orange)")}<h3>Balans yetarli emas</h3><p style="color:var(--sub)">Balansingiz: ${money(S.user.balance)}</p></div>
   <button class="btn" onclick="go('wallet')">Balansni to'ldirish</button><button class="btn gray" onclick="closeSheet()">Yopish</button>`);
   haptic("error");
 }
-function success(text) {
-  sheet(`<div class="center">${emo("1f389", "big")}<h3>Buyurtma qabul qilindi</h3><p style="color:var(--sub)">${text}</p></div>
-  <button class="btn" onclick="go('orders')">Buyurtmalarim</button><button class="btn gray" onclick="closeSheet()">Yopish</button>`);
-  haptic("success");
-}
-async function purchase(btn, body, note = "Tayyor bo'lishi bilan bot xabar beradi.") {
-  await guard(btn, async () => { await api("buy", body); await load(); success(note) });
+async function purchase(btn, body) {
+  await guard(btn, async () => { const r = await api("buy", body); await load(); tab = "orders"; page = null; render(); openOrder(r.id); haptic("success") });
 }
 const cat = id => S.categories.find(c => c.id === id);
 const prods = id => S.products.filter(p => p.category_id === id);
@@ -182,13 +229,13 @@ const prods = id => S.products.filter(p => p.category_id === id);
 /* ---------- bosh sahifa ---------- */
 function home() {
   const cats = S.categories.filter(c => c.active);
-  const sub = c => c.kind === "stars" ? `1 ⭐ = ${money(+S.settings.star_price)}` :
+  const sub = c => c.kind === "stars" ? `1 Stars = ${money(+S.settings.star_price)}` :
     prods(c.id).length ? money(Math.min(...prods(c.id).map(p => p.price))) + " dan" : "Tez orada";
-  return `${S.settings.maintenance === "1" ? '<div class="warn" style="margin:0 0 12px">🛠 Texnik ishlar ketmoqda. Xaridlar vaqtincha yopiq.</div>' : ""}
-  <div class="hero">${emo("1f384")}<div><b>Yangi yil bilan! 🎊</b><span>Stars, Premium va donatlar bir joyda</span></div></div>
+  return `${S.settings.maintenance === "1" ? '<div class="warn" style="margin:0 0 12px">Texnik ishlar ketmoqda. Xaridlar vaqtincha yopiq.</div>' : ""}
+  <div class="hero">${ic("tree", "font-size:46px")}<div><b>Yangi yil bilan!</b><span>Stars, Premium va donatlar bir joyda</span></div></div>
   <div class="grid">${cats.map((c, i) => `<button class="tile" style="animation-delay:${i * 60}ms" onclick="go('home',${c.id})">
-    ${emo(c.emoji)}<b>${esc(c.title)}</b><small>${sub(c)}</small></button>`).join("")}</div>
-  <h2>Yordam</h2><div class="card"><button class="row" onclick="support()">${emo("1f4ac", "sm")}<span class="grow">Admin bilan bog'lanish</span><span class="chev">›</span></button></div>`;
+    ${appIcon(c.kind)}<b>${esc(c.title)}</b><small>${sub(c)}</small></button>`).join("")}</div>
+  <h2>Yordam</h2><div class="card"><button class="row" onclick="support()">${bigIcon("chat", "var(--blue)", "sm")}<span class="grow">Admin bilan bog'lanish</span><span class="chev">›</span></button></div>`;
 }
 function support() {
   const u = S.settings.support.replace(/[^A-Za-z0-9_]/g, "");
@@ -196,36 +243,39 @@ function support() {
 }
 function userField() {
   return `<h2>Kimga yuboramiz?</h2><div class="field"><input id="uname" placeholder="@username" autocapitalize="off" autocomplete="off"
-   value="${esc(form.uname || "")}" oninput="form.uname=this.value"><button class="mini" onclick="self_()">O'zimga</button></div>`;
+   value="${esc(draft.uname || "")}" oninput="draft.uname=this.value"><button class="mini" onclick="self_()">O'zimga</button></div>`;
 }
 function self_() {
   if (!S.user.username) return toast("Sizda username yo'q. Telegram sozlamalaridan qo'ying", "error");
-  form.uname = "@" + S.user.username; $("#uname").value = form.uname; haptic("tap");
+  draft.uname = "@" + S.user.username; $("#uname").value = draft.uname; haptic("tap");
 }
 function starsPage(c) {
   const s = S.settings;
   const sparks = [[8,20,0],[20,70,.7],[78,12,1.1],[88,62,.3],[68,85,1.6],[30,8,1.9]]
-    .map(([x, y, d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">⭐</span>`).join("");
-  return `<div class="stage">${sparks}${emo("2b50", "big")}<h1>${esc(c.title)}</h1></div>
-  <div class="field">${emo("2b50", "sm")}<input id="qty" inputmode="numeric" placeholder="Miqdor (${s.star_min} – ${s.star_max})"
-    value="${esc(form.qty || "")}" oninput="qtyInput(this)"></div>
+    .map(([x, y, d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("");
+  return `<div class="stage">${sparks}${orb("stars")}<h1>${esc(c.title)}</h1></div>
+  <div class="field">${ic("star", "color:#ff9500;font-size:24px")}<input id="qty" inputmode="numeric" placeholder="Miqdor (${s.star_min} – ${s.star_max})"
+    value="${esc(draft.qty || "")}" oninput="qtyInput(this)"></div>
   <div class="chips">${[50, 100, 250, 500, 1000, 2500, 5000, 10000].filter(n => n >= +s.star_min && n <= +s.star_max)
-    .map(n => `<button onclick="form.qty='${n}';$('#qty').value=${n};qtyInput($('#qty'))">⭐ ${num(n)}</button>`).join("")}</div>
+    .map(n => `<button onclick="draft.qty='${n}';$('#qty').value=${n};qtyInput($('#qty'))">${ic("star", "color:#ff9500")} ${num(n)}</button>`).join("")}</div>
   ${userField()}
   <div class="total"><span>Jami</span><b id="sum">0 so'm</b></div>
   <button class="btn" onclick="confirmTg(this,'stars')">Sotib olish</button>`;
 }
 function qtyInput(el) {
-  el.value = el.value.replace(/\D/g, "").slice(0, 7); form.qty = el.value;
+  el.value = el.value.replace(/\D/g, "").slice(0, 7); draft.qty = el.value;
   $("#sum").textContent = money((+el.value || 0) * S.settings.star_price);
 }
 function premiumPage(c) {
   const list = prods(c.id);
   if (!list.some(p => p.id === premiumId)) premiumId = list[0]?.id;
   const best = [...list].sort((a, b) => a.price / a.value - b.price / b.value)[0];
-  return `<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">✨</span>`).join("")}
-    ${emo("1f48e", "big")}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
-  <div class="chips" style="justify-content:center">${["🚀 2x limit", "⚡ Tez yuklash", "🎙 Ovozdan matn", "😎 Emoji status"].map(x => `<button>${x}</button>`).join("")}</div>
+  const feats = [["x2","2x limitlar"],["up","4 GB fayl yuklash"],["bolt","Tez yuklab olish"],["mic","Ovozni matnga"],["noads","Reklamasiz"],["smile","Emoji status"],["gift","Premium stikerlar"],["heart","Ko'proq reaksiyalar"]];
+  const feats2 = [["globe","Chat tarjimasi"],["play","Stories imkoniyatlari"],["badge","Premium belgisi"],["folder","Ko'proq papkalar"],["brush","Ism va profil ranglari"],["users","Video avatar"],["clock","Oxirgi faollik sozlamasi"],["chat","Telegram Business"]];
+  const marq = (list, cls = "") => `<div class="marq ${cls}"><div>${[...list, ...list].map(([i, t]) => `<span>${ic(i)}${t}</span>`).join("")}</div></div>`;
+  return `<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("")}
+    ${orb("premium")}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
+  ${marq(feats)}${marq(feats2, "rev")}<div style="height:14px"></div>
   ${list.map(p => `<button class="radio ${p.id === premiumId ? "on" : ""}" onclick="premiumId=${p.id};haptic('tap');render()">
     <span class="dot"></span><span style="flex:1"><b>${esc(p.title)}</b> ${p.id === best.id && list.length > 1 ? '<span class="badge hit">ENG FOYDALI</span>' : ""}
     <br><small style="color:var(--sub)">oyiga ~${money(Math.round(p.price / p.value))}</small></span><b>${money(p.price)}</b></button>`).join("")}
@@ -233,10 +283,10 @@ function premiumPage(c) {
   <button class="btn" style="background:linear-gradient(90deg,#007aff,#af52de,#ff2d55)" onclick="confirmTg(this,'premium')">Sotib olish</button>`;
 }
 async function confirmTg(btn, kind) {
-  const username = (form.uname || "").trim();
+  const username = (draft.uname || "").trim();
   let body, title, price, value;
   if (kind === "stars") {
-    value = +form.qty;
+    value = +draft.qty;
     if (!value || value < +S.settings.star_min || value > +S.settings.star_max)
       return toast(`Miqdor ${S.settings.star_min} dan ${S.settings.star_max} gacha`, "error");
     price = value * S.settings.star_price; title = `${num(value)} Stars`; body = {kind, quantity: value};
@@ -251,40 +301,40 @@ async function confirmTg(btn, kind) {
     btn.textContent = "Tekshirilmoqda…";
     try {
       const r = await api("check_user", {kind, username, value});
-      sheet(`<div class="center">${emo(kind === "stars" ? "2b50" : "1f48e", "big")}<h3>Tasdiqlaysizmi?</h3></div>
+      sheet(`<div class="center">${orb(kind)}<h3>Tasdiqlaysizmi?</h3></div>
       <div class="card" style="background:var(--fill)"><div class="row"><span class="grow">Mahsulot</span><b>${title}</b></div>
       <div class="row"><span class="grow">Kimga</span><b>${r.name ? esc(r.name) + " · " : ""}@${esc(r.username)}</b></div>
       <div class="row"><span class="grow">Narxi</span><b>${money(price)}</b></div></div>
       <button class="btn" id="ok">Ha, sotib olaman</button><button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
-      $("#ok").onclick = e => purchase(e.target, {...body, price, username: r.username});
+      $("#ok").onclick = e => purchase($("#ok"), {...body, price, username: r.username});
     } finally { btn.textContent = "Sotib olish" }
   });
 }
 function listPage(c) {
   const list = prods(c.id);
-  const head = `<div class="stage">${emo(c.emoji, "big")}<h1>${esc(c.title)}</h1></div>`;
+  const head = `<div class="stage">${appIcon(c.kind, "big")}<h1>${esc(c.title)}</h1></div>`;
   if (c.kind === "number") return head + `<h2>Davlatni tanlang</h2><div class="card">${list.map(p => `<button class="row" onclick="order(${p.id})">
     ${flag(p.value)}<span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span><span class="chev">›</span></button>`).join("")}</div>`;
   if (!list.length) return head + '<p class="center" style="color:var(--sub)">Hozircha mahsulot yo\'q</p>';
   return head + `<div class="grid">${list.map((p, i) => `<button class="tile" style="animation-delay:${Math.min(i, 12) * 35}ms" onclick="order(${p.id})">
-    ${emo(c.kind === "roblox" ? "1fa99" : c.emoji)}<b>${esc(p.title)}</b><small style="color:var(--blue);font-weight:700;font-size:14px">${money(p.price)}</small></button>`).join("")}</div>`;
+    ${appIcon(c.kind)}<b>${esc(p.title)}</b><small style="color:var(--blue);font-weight:700;font-size:14px">${money(p.price)}</small></button>`).join("")}</div>`;
 }
 function order(id) {
   const p = S.products.find(x => x.id === id), c = cat(p.category_id);
   haptic("tap");
   const inp = (i, ph, extra = "") => `<div class="field"><input id="${i}" placeholder="${ph}" autocapitalize="off" autocomplete="off" ${extra}></div>`;
-  let top = `<div class="center">${emo(c.emoji, "big")}</div>`, fields = "", note = "";
+  let top = `<div class="center">${appIcon(c.kind, "big")}</div>`, fields = "", note = "";
   if (c.kind === "roblox") {
     fields = inp("f_login", "Roblox login (username)") + `<div class="field"><input id="f_password" type="password" placeholder="Roblox parol" autocomplete="off">
-      <button class="mini" onclick="const i=$('#f_password');i.type=i.type==='password'?'text':'password'">👁</button></div>` +
+      <button class="mini" onclick="const i=$('#f_password');i.type=i.type==='password'?'text':'password'">${ic("eye")}</button></div>` +
       inp("f_note", "Izoh (ixtiyoriy, masalan 2FA kodi)");
-    note = "⚠️ Parol faqat buyurtmani bajarish uchun adminga yuboriladi va buyurtma yopilgach o'chiriladi. Roblox qoidalari parol ulashishni taqiqlaydi — akkaunt xavfi o'zingizda. Robux tushgach parolni almashtiring.";
+    note = "Parol faqat buyurtmani bajarish uchun adminga yuboriladi va buyurtma yopilgach o'chiriladi. Roblox qoidalari parol ulashishni taqiqlaydi — akkaunt xavfi o'zingizda. Robux tushgach parolni almashtiring.";
   } else if (c.kind === "pubg") {
     fields = inp("f_player_id", "PUBG ID raqamingiz", 'inputmode="numeric"');
     note = "ID ni diqqat bilan tekshiring. UC yuborilgach qaytarib bo'lmaydi.";
   } else if (c.kind === "number") {
     top = `<div class="center">${flag(p.value, "big")}</div>`;
-    note = "⚠️ Faqat norasmiy Telegram ilovasidan kiring. Sotib olingan raqamni bekor qilib bo'lmaydi.";
+    note = "Faqat norasmiy Telegram ilovasidan kiring. Sotib olingan raqamni bekor qilib bo'lmaydi.";
   } else fields = inp("f_field_value", esc(c.field || "Kerakli ma'lumotni yozing"));
   sheet(`${top}<h3>${esc(c.kind === "number" ? p.title : c.title + " — " + p.title)}</h3>
     <div class="total"><span>Narxi</span><b>${money(p.price)}</b></div>${fields}
@@ -296,19 +346,19 @@ function order(id) {
       if (!el.value.trim() && el.id !== "f_note") return toast("Barcha maydonlarni to'ldiring", "error");
     }
     if (p.price > S.user.balance) return noMoney();
-    purchase(e.target, body, c.kind === "number" ? "Raqam botga va Buyurtmalarim bo'limiga keladi." : undefined);
+    purchase($("#ok"), body);
   };
 }
 function numberWarning(id) {
-  sheet(`<h3>⚠️ Raqam olishdan oldin diqqat bilan o'qing</h3><div class="info">ℹ️ <b>Bu qanday xizmat?</b>
-Siz tayyor Telegram akkauntiga kirish uchun raqam olasiz. Raqamni Telegram ilovasiga kiritasiz, tasdiqlash kodi esa shu botga keladi.
+  sheet(`<div class="center">${bigIcon("warn", "var(--orange)")}</div><h3>Raqam olishdan oldin diqqat bilan o'qing</h3><div class="info"><b>Bu qanday xizmat?</b>
+Siz tayyor Telegram akkauntiga kirish uchun raqam olasiz. Raqamni Telegram ilovasiga kiritasiz, tasdiqlash kodi esa shu ilovada ko'rinadi.
 
-⚙️ <b>Qanday foydalaniladi?</b>
-1️⃣ Davlatni tanlang va raqamni sotib oling.
-2️⃣ Norasmiy Telegram ilovasini oching — masalan, Nekogram, Nicegram yoki Plus Messenger.
-3️⃣ Raqamni kiriting — kod kelishi bilan bot uni sizga o'zi yuboradi.
+<b>Qanday foydalaniladi?</b>
+1. Davlatni tanlang va raqamni sotib oling.
+2. Norasmiy Telegram ilovasini oching — masalan, Nekogram, Nicegram yoki Plus Messenger.
+3. Raqamni kiriting va «Kodni olish» tugmasini bosing — kod shu ilovada chiqadi.
 
-⚠️ <b>Albatta bajaring:</b>
+<b>Albatta bajaring:</b>
 • Faqat norasmiy Telegram ilovasidan kiring. Rasmiy ilova orqali kirsangiz, raqam ishlamasligi mumkin — bunday holatda pul qaytarilmaydi.
 • Kod faqat bir marta beriladi — uni darhol kiriting.
 • Raqam faqat Telegram uchun, sotib olingach bekor qilinmaydi.</div>
@@ -322,25 +372,70 @@ const STATUS = {processing: ["Yuborilmoqda", "wait"], manual: ["Jarayonda", "wai
 const badge = s => `<span class="badge ${STATUS[s]?.[1]}">${STATUS[s]?.[0] || esc(s)}</span>`;
 const when = d => new Date(d).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
 function orders() {
-  return `<h1>Buyurtmalar</h1>` + (S.orders.length ? `<div class="card">${S.orders.map(o => `<div class="row" style="flex-wrap:wrap">
-    <span class="grow"><b>${esc(o.title)}</b><small>#${o.id} · ${when(o.created)} · ${money(o.price)}</small>
-    ${o.number ? `<small>📱 <b style="user-select:text">${esc(o.number)}</b></small>` : ""}</span>${badge(o.status)}
-    ${o.status === "number_sent" ? `<button class="btn" onclick="askCode(this,${o.id})">📩 Kodni olish</button>` : ""}</div>`).join("")}</div>`
-    : `<div class="center" style="margin-top:60px">${emo("1f4e6", "big")}<p style="color:var(--sub)">Hali buyurtma yo'q</p></div>`)
-    + `<button class="btn gray" onclick="guard(this,load)">🔄 Yangilash</button>`;
+  return `<h1>Buyurtmalar</h1>` + (S.orders.length ? `<div class="card">${S.orders.map(o => `<button class="row" onclick="openOrder(${o.id})">
+    ${appIcon(o.kind, "sm")}<span class="grow"><b>${esc(o.title)}</b><small>#${o.id} · ${when(o.created)} · ${money(o.price)}</small></span>${badge(o.status)}<span class="chev">›</span></button>`).join("")}</div>`
+    : `<div class="center" style="margin-top:60px">${bigIcon("box", "var(--sub)")}<p style="color:var(--sub);margin-top:12px">Hali buyurtma yo'q</p></div>`);
 }
-const askCode = (btn, id) => guard(btn, async () => { await api("order/code", {id}); toast("So'rov yuborildi. Kod botga keladi"); await load() });
+let viewing = null;
+function orderHtml(o) {
+  const n = o.kind === "number";
+  const step = {processing: 1, manual: 1, wait_number: 1, number_sent: 2, code_requested: 2, done: 4, cancelled: 0}[o.status];
+  const secret = (label, v) => `<div class="secret"><div><small>${label}</small><b>${esc(v)}</b></div>${copyBtn(v)}</div>`;
+  const text = {
+    processing: "Yuborilmoqda. Bir necha daqiqa kuting.", manual: "Admin buyurtmangizni bajaryapti.",
+    wait_number: "Admin raqam tayyorlayapti. Shu oynada ko'rinadi.",
+    number_sent: "Raqamni norasmiy Telegram ilovasiga kiriting, keyin «Kodni olish» ni bosing.",
+    code_requested: "Admin kodni yuboryapti. Oynani yopmasangiz shu yerda chiqadi.",
+    done: n ? "Kodni darhol kiriting." : o.kind === "roblox" ? "Robux hisobingizga tushdi. Xavfsizlik uchun parolingizni almashtiring." :
+      o.kind === "pubg" ? "UC hisobingizga tushdi." : o.kind === "stars" ? "Stars yuborildi." : o.kind === "premium" ? "Premium yoqildi." : "Buyurtmangiz bajarildi.",
+    cancelled: `Buyurtma bekor qilindi. ${money(o.price)} balansingizga qaytdi.`}[o.status];
+  return `<div class="center">${o.status === "done" ? bigIcon("check", "var(--green)") : o.status === "cancelled" ? bigIcon("warn", "var(--red)") : appIcon(o.kind, "big")}
+    <h3>${esc(o.title)}</h3>${badge(o.status)}</div>
+    ${o.status === "cancelled" ? "" : `<div class="steps">${[1,2,3,4].map(i => `<i class="${i <= step ? "on" : i === step + 1 ? "now" : ""}"></i>`).join("")}</div>`}
+    <p class="center" style="margin-top:10px">${text}</p>
+    ${o.target ? `<p class="center" style="color:var(--sub)">Kimga: @${esc(o.target)}</p>` : ""}
+    ${o.number ? secret("Telegram raqam", o.number) : ""}${o.code ? secret("Kod" + (o.code.includes(",") ? " va 2FA parol" : ""), o.code) : ""}
+    ${o.status === "number_sent" ? `<button class="btn" id="getcode" onclick="askCode(this,${o.id})">Kodni olish</button>` : ""}
+    <button class="btn gray" onclick="closeSheet()">Yopish</button>`;
+}
+function openOrder(id) {
+  const o = S.orders.find(x => x.id === id);
+  if (!o) return;
+  sheet(orderHtml(o)); viewing = id;
+}
+const askCode = (btn, id) => guard(btn, async () => { await api("order/code", {id}); toast("So'rov adminga yuborildi"); await refresh() });
+
+// Admin javobini kutayotgan paytda ilova o'zi yangilanib turadi
+const snapshot = () => JSON.stringify([S.user.balance, S.orders.map(o => [o.id, o.status, o.number, o.code]), S.topup]);
+let refreshing = false;
+async function refresh() {
+  if (refreshing || !S) return;
+  refreshing = true;
+  try {
+    const before = snapshot(), seq = actions, fresh = await api("state");
+    if (seq !== actions) return;  // shu orada foydalanuvchi amal bajardi
+    S = fresh;
+    if (snapshot() === before) return;
+    haptic("success");
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $("#file")?.files?.length;
+    if (!typing && (tab === "orders" || tab === "wallet")) render();
+    else { const b = $(".bal"); if (b) b.firstChild.textContent = money(S.user.balance) }
+    const o = viewing && S.orders.find(x => x.id === viewing);
+    if (o && $(".veil .sheet")) $(".veil .sheet").innerHTML = `<div class="grab"></div>` + orderHtml(o);
+  } catch (e) {} finally { refreshing = false }
+}
+setInterval(() => { if (!document.hidden) refresh() }, 4000);
 
 /* ---------- balans ---------- */
 let card = null;
 function wallet() {
-  const head = `<h1>Balans</h1><div class="hero">${emo("1f4b0")}<div><span>Hisobingizda</span><b style="font-size:28px">${money(S.user.balance)}</b></div></div>`;
+  const head = `<h1>Balans</h1><div class="hero">${ic("money", "font-size:44px")}<div><span>Hisobingizda</span><b style="font-size:28px">${money(S.user.balance)}</b></div></div>`;
   if (S.topup) {
     const n = S.settings.card_number;
-    return head + `<h2>Kartaga o'tkazing</h2><div class="cc"><div class="line"><span>axisra.uz</span><span>💳</span></div>
-      <div class="num">${esc(n)}</div><div class="line"><span>${esc(S.settings.card_holder)}</span><button class="mini" onclick="copy('${n.replace(/\D/g, "")}')">Nusxalash</button></div></div>
+    return head + `<h2>Kartaga o'tkazing</h2><div class="cc"><div class="line"><span>axisra.uz</span>${ic("card", "font-size:26px")}</div>
+      <div class="line" style="margin:18px 0 8px"><div class="num">${esc(n)}</div>${copyBtn(n.replace(/\D/g, ""))}</div><div>${esc(S.settings.card_holder)}</div></div>
       <div class="card pad" style="margin-top:12px"><div class="line"><span><small style="color:var(--sub)">Aynan shu summani tashlang</small><br><b style="font-size:26px">${money(S.topup.pay_amount)}</b></span>
-      <button class="mini" onclick="copy('${S.topup.pay_amount}')">Nusxalash</button></div></div>
+      ${copyBtn(S.topup.pay_amount)}</div></div>
       <div class="warn">Summa bir so'mga ham farq qilmasin, aks holda to'lov topilmasligi mumkin. To'lov 30 daqiqa ichida qilinsin.</div>
       <h2>Chekni yuklang</h2><div class="field"><input type="file" id="file" accept="image/*,application/pdf"></div>
       <button class="btn green" onclick="sendReceipt(this)">Chekni yuborish</button>
@@ -362,18 +457,24 @@ const sendReceipt = btn => guard(btn, async () => {
   if (f.size > 10 * 1024 * 1024) throw new Error("Fayl 10 MB dan kichik bo'lsin");
   const d = new FormData(); d.append("id", S.topup.id); d.append("file", f);
   await api("topup/receipt", d); await load();
-  sheet(`<div class="center">${emo("2705", "big")}<h3>Chek yuborildi</h3><p style="color:var(--sub)">Admin tasdiqlagach bot xabar beradi.</p></div><button class="btn" onclick="closeSheet()">Yaxshi</button>`);
+  sheet(`<div class="center">${bigIcon("check", "var(--green)")}<h3>Chek yuborildi</h3><p style="color:var(--sub)">Admin tasdiqlagach balans o'zi yangilanadi.</p></div><button class="btn" onclick="closeSheet()">Yaxshi</button>`);
 });
-function copy(t) {
-  navigator.clipboard?.writeText(t).then(() => toast("Nusxalandi"), () => toast("Nusxalab bo'lmadi", "error"));
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t) }
+  catch (e) {  // ba'zi Telegram versiyalarida clipboard yopiq
+    const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select();
+    const ok = document.execCommand("copy"); a.remove();
+    if (!ok) return toast("Nusxalab bo'lmadi", "error");
+  }
+  toast("Nusxalandi");
 }
 
 /* ---------- admin ---------- */
 let A = {};
-const ATABS = {stats: "📊 Hisobot", orders: "🧾 Buyurtma", users: "👥 Userlar", goods: "📦 Mahsulot", cast: "📣 Xabar", set: "⚙️ Sozlama"};
+const ATABS = {stats: ["chart","Hisobot"], orders: ["list","Buyurtma"], users: ["users","Userlar"], goods: ["box","Mahsulot"], cast: ["send","Xabar"], set: ["gear","Sozlama"]};
 function admin() {
   setTimeout(adminLoad);
-  return `<h1>Admin panel</h1><div class="chips">${Object.entries(ATABS).map(([k, v]) => `<button class="${k === adminTab ? "on" : ""}" onclick="adminTab='${k}';render()">${v}</button>`).join("")}</div><div id="abody"></div>`;
+  return `<h1>Admin panel</h1><div class="chips">${Object.entries(ATABS).map(([k, v]) => `<button class="${k === adminTab ? "on" : ""}" onclick="adminTab='${k}';render()">${ic(v[0])} ${v[1]}</button>`).join("")}</div><div id="abody"></div>`;
 }
 async function adminLoad() {
   const t = adminTab, box = () => adminTab === t && $("#abody");
@@ -389,24 +490,24 @@ async function adminLoad() {
       A.orders = d.orders;
       if (box()) box().innerHTML = `${d.topups.length ? `<h2>Kutilayotgan cheklar (rasmi botda)</h2><div class="card">${d.topups.map(x => `<div class="row" style="flex-wrap:wrap">
         <span class="grow"><b>${money(x.pay_amount)}</b><small>#${x.id} · ${esc(x.name)} ${x.username ? "@" + esc(x.username) : ""}</small></span>
-        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:true},'Tasdiqlansinmi?')">✅</button>
-        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:false},'Rad etilsinmi?')">❌</button></div>`).join("")}</div>` : ""}
+        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:true},'Tasdiqlansinmi?')">${ic("check")}</button>
+        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:false},'Rad etilsinmi?')">✕</button></div>`).join("")}</div>` : ""}
         <h2>Buyurtmalar</h2><div class="card">${d.orders.map(o => `<button class="row" onclick="adminOrder(${o.id})"><span class="grow"><b>${esc(o.title)}</b>
         <small>#${o.id} · ${esc(o.name)} ${o.username ? "@" + esc(o.username) : ""}${o.target ? " → @" + esc(o.target) : ""} · ${money(o.price)}</small></span>${badge(o.status)}</button>`).join("") || '<div class="row">Hali yo\'q</div>'}</div>`;
     } else if (t === "users") {
       if (box()) box().innerHTML = `<div class="field"><input id="q" placeholder="ID, ism yoki username"><button class="mini" onclick="findUsers()">Qidirish</button></div>
-        <div id="ulist" style="margin-top:12px"></div><button class="btn gray" onclick="act(this,'export',{},null,'Fayl botga yuborildi')">📄 Userlarni CSV qilib olish</button>`;
+        <div id="ulist" style="margin-top:12px"></div><button class="btn gray" onclick="act(this,'export',{},null,'Fayl botga yuborildi')">Userlarni CSV qilib olish</button>`;
       await findUsers();
     } else if (t === "goods") {
       if (box()) box().innerHTML = S.categories.map(c => `<h2>${esc(c.title)} ${c.active ? "" : "(yashirilgan)"}</h2><div class="card">
-        <button class="row" onclick="editCat(${c.id})">✏️<span class="grow">Kategoriyani o'zgartirish</span><span class="chev">›</span></button>
+        <button class="row" onclick="editCat(${c.id})">${ic("brush")}<span class="grow">Kategoriyani o'zgartirish</span><span class="chev">›</span></button>
         ${c.kind === "stars" ? `<div class="row"><span class="grow">Narx "Sozlama" bo'limida</span></div>` :
           prods(c.id).map(p => `<button class="row" onclick="editProd(${c.id},${p.id})"><span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span></button>`).join("") +
-          `<button class="row" style="color:var(--blue)" onclick="editProd(${c.id})">＋ Mahsulot qo'shish</button>`}</div>`).join("")
-        + `<button class="btn" onclick="editCat()">＋ Kategoriya qo'shish</button>`;
+          `<button class="row" style="color:var(--blue)" onclick="editProd(${c.id})">+ Mahsulot qo'shish</button>`}</div>`).join("")
+        + `<button class="btn" onclick="editCat()">+ Kategoriya qo'shish</button>`;
     } else if (t === "cast") {
       if (box()) box().innerHTML = `<div class="field"><textarea id="msg" rows="6" placeholder="Hamma userlarga boradigan xabar"></textarea></div>
-        <button class="btn" onclick="act(this,'broadcast',{text:$('#msg').value},'Hammaga yuborilsinmi?','Yuborish boshlandi')">📣 Yuborish</button>`;
+        <button class="btn" onclick="act(this,'broadcast',{text:$('#msg').value},'Hammaga yuborilsinmi?','Yuborish boshlandi')">Yuborish</button>`;
     } else {
       const d = await api("admin/settings_get");
       const L = {card_number: "Karta raqami", card_holder: "Karta egasi", star_price: "1 Stars narxi", star_min: "Min Stars", star_max: "Max Stars",
@@ -415,8 +516,8 @@ async function adminLoad() {
           ? `<select data-k="${k}"><option value="1" ${d.settings[k] === "1" ? "selected" : ""}>Yoqilgan</option><option value="0" ${d.settings[k] === "0" ? "selected" : ""}>O'chirilgan</option></select>`
           : `<input data-k="${k}" value="${esc(d.settings[k])}">`}</div>`).join("")
         + `<button class="btn" onclick="saveSettings(this)">Saqlash</button>
-        <div class="warn">Fragment: ${d.fragment ? "✅ sozlangan" : "❌ sozlanmagan — Stars/Premium adminga qo'lda keladi"}</div>
-        <button class="btn gray" onclick="showWallet(this)">👛 Hamyon balansini ko'rish</button>`;
+        <div class="warn">Fragment: ${d.fragment ? "sozlangan" : "sozlanmagan — Stars/Premium adminga qo'lda keladi"}</div>
+        <button class="btn gray" onclick="showWallet(this)">Hamyon balansini ko'rish</button>`;
     }
   } catch (e) { toast(e.message, "error") }
 }
@@ -432,22 +533,22 @@ function adminOrder(id) {
   const manual = o.status === "manual";
   sheet(`<h3>#${id} ${esc(o.title)}</h3>
     <button class="btn gray" onclick="act(this,'order_action',{id:${id},do:'resend'},null,'Botga yuborildi')">Ma'lumotlarni botga yuborish</button>
-    ${manual ? `<button class="btn green" onclick="act(this,'order_action',{id:${id},do:'done'},'Yuborilganini tasdiqlaysizmi?')">✅ Tasdiqlash</button>` : ""}
-    <button class="btn red" onclick="act(this,'order_action',{id:${id},do:'cancel'},'Bekor qilib pulni qaytaramizmi?')">❌ Bekor qilish</button>`);
+    ${manual ? `<button class="btn green" onclick="act(this,'order_action',{id:${id},do:'done'},'Yuborilganini tasdiqlaysizmi?')">Tasdiqlash</button>` : ""}
+    <button class="btn red" onclick="act(this,'order_action',{id:${id},do:'cancel'},'Bekor qilib pulni qaytaramizmi?')">Bekor qilish</button>`);
 }
 async function findUsers() {
   const d = await api("admin/users", {q: $("#q")?.value || ""});
   A.users = d.users;
   const box = $("#ulist");
-  if (box) box.innerHTML = `<div class="card">${d.users.map(u => `<button class="row" onclick="userSheet('${u.id}')"><span class="grow"><b>${esc(u.name)}</b> ${u.banned ? "⛔️" : ""}
+  if (box) box.innerHTML = `<div class="card">${d.users.map(u => `<button class="row" onclick="userSheet('${u.id}')"><span class="grow"><b>${esc(u.name)}</b> ${u.banned ? '<span class="badge cancelled">BAN</span>' : ""}
     <small>${u.username ? "@" + esc(u.username) + " · " : ""}${u.id}</small></span><span class="price">${money(u.balance)}</span></button>`).join("") || '<div class="row">Topilmadi</div>'}</div>`;
 }
 function userSheet(id) {
   const u = A.users.find(x => String(x.id) === id);
   sheet(`<h3>${esc(u.name)}</h3><p class="center" style="color:var(--sub)">${u.id} · ${money(u.balance)}</p>
     <div class="field"><input id="delta" inputmode="numeric" placeholder="Summa"></div>
-    <button class="btn green" onclick="changeBal(this,${u.id},1)">＋ Balans qo'shish</button>
-    <button class="btn gray" onclick="changeBal(this,${u.id},-1)">－ Balans olish</button>
+    <button class="btn green" onclick="changeBal(this,${u.id},1)">+ Balans qo'shish</button>
+    <button class="btn gray" onclick="changeBal(this,${u.id},-1)">− Balans olish</button>
     <button class="btn red" onclick="act(this,'ban',{id:${u.id},banned:${!u.banned}})">${u.banned ? "Blokdan chiqarish" : "Bloklash (ban)"}</button>`);
 }
 function changeBal(btn, id, sign) {
@@ -459,7 +560,7 @@ const fl = (id, ph, v = "") => `<div class="field"><input id="${id}" placeholder
 function editCat(id) {
   const c = id ? cat(id) : null;
   sheet(`<h3>${c ? "Kategoriya" : "Yangi kategoriya"}</h3>${fl("c_title", "Nomi", c?.title)}
-    ${c ? "" : fl("c_emoji", "Emoji (masalan 🎁)")}${!c || c.kind === "custom" ? fl("c_field", "Mijozdan nima so'ralsin? (masalan: ID raqam)", c?.field) : ""}
+    ${c ? "" : ""}${!c || c.kind === "custom" ? fl("c_field", "Mijozdan nima so'ralsin? (masalan: ID raqam)", c?.field) : ""}
     ${c ? `<div class="field"><select id="c_active"><option value="1">Ko'rinadi</option><option value="0" ${c.active ? "" : "selected"}>Yashirilgan (o'chirilgan)</option></select></div>` : ""}
     <button class="btn" id="ok">Saqlash</button>`);
   $("#ok").onclick = e => act(e.target, "category_save", {id, title: $("#c_title").value, emoji: $("#c_emoji")?.value,
@@ -474,7 +575,7 @@ function editProd(cid, id) {
     price: $("#p_price").value.replace(/\D/g, ""), value: $("#p_value").value});
 }
 const saveSettings = btn => act(btn, "settings_save", {settings: Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e => [e.dataset.k, e.value]))}, null, "Saqlandi");
-const showWallet = btn => guard(btn, async () => { const d = await api("admin/wallet"); sheet(`<h3>👛 Hamyon</h3><p style="white-space:pre-line;word-break:break-all">${esc(d.wallet)}</p>`) });
+const showWallet = btn => guard(btn, async () => { const d = await api("admin/wallet"); sheet(`<h3>Hamyon</h3><p style="white-space:pre-line;word-break:break-all">${esc(d.wallet)}</p>`) });
 
 /* ---------- chizish ---------- */
 function render() {
@@ -482,10 +583,10 @@ function render() {
   let body;
   if (tab === "home" && c) body = `<button class="back" onclick="goBack()">‹ Orqaga</button>` + (c.kind === "stars" ? starsPage(c) : c.kind === "premium" ? premiumPage(c) : listPage(c));
   else body = {home, orders, wallet, admin}[tab]();
-  const tabs = [["home", "🏠", "Do'kon"], ["orders", "🧾", "Buyurtmalar"], ["wallet", "💳", "Balans"], ...(S.admin ? [["admin", "⚙️", "Admin"]] : [])];
+  const tabs = [["home", "home", "Do'kon"], ["orders", "list", "Buyurtmalar"], ["wallet", "card", "Balans"], ...(S.admin ? [["admin", "gear", "Admin"]] : [])];
   $("#app").innerHTML = `<header><div class="ava">${esc((u.name || "?")[0])}</div><div class="who">${esc(u.name)}<small>axisra.uz shop</small></div>
     <button class="bal" onclick="go('wallet')">${money(u.balance)}<i>+</i></button></header><main>${body}</main>
-    <nav>${tabs.map(([k, i, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join("")}</nav>`;
+    <nav>${tabs.map(([k, i, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><span>${ic(i)}</span>${l}</button>`).join("")}</nav>`;
   syncBack();
 }
 // Raqamlar bo'limiga kirishdan oldin ogohlantirish
@@ -519,9 +620,10 @@ TG.ready(); TG.expand();
 const theme = () => document.documentElement.dataset.theme = TG.colorScheme || "light";
 theme(); TG.onEvent("themeChanged", theme);
 try { TG.BackButton.onClick(goBack) } catch (e) {}
-// Ilovaga qaytganda balans va holatlarni yangilash (yozilayotgan maydonlarga tegmasdan)
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !$(".veil") && tab === "orders") load().catch(() => {}) });
-load().catch(e => $("#app").innerHTML = `<div class="center" style="padding:80px 24px">${emo("26a0_fe0f", "big")}<h3>${esc(e.message)}</h3><button class="btn" onclick="location.reload()">Qayta urinish</button></div>`);
+// Ilovaga qaytganda darhol yangilash
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh() });
+const wanted = +new URLSearchParams(location.search).get("order");
+load().then(() => { if (wanted && S.orders.some(o => o.id === wanted)) { tab = "orders"; render(); openOrder(wanted) } }).catch(e => $("#app").innerHTML = `<div class="center" style="padding:80px 24px">${bigIcon("warn", "var(--orange)")}<h3>${esc(e.message)}</h3><button class="btn" onclick="location.reload()">Qayta urinish</button></div>`);
 </script>
 </body>
 </html>
