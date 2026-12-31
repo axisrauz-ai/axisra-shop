@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>axisra.uz shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sub:#8e8e93;--line:rgba(60,60,67,.14);--fill:rgba(120,120,128,.13);
+--glass:rgba(249,249,249,.78);--blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--snow:150,185,230}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:rgba(84,84,88,.55);--fill:rgba(120,120,128,.26);
+--glass:rgba(22,22,24,.76);--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--snow:255,255,255}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;
+padding-bottom:calc(92px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit;border:0;outline:0;background:none}
+button{cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+button:active{transform:scale(.95)}button:disabled{opacity:.45}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:60}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--glass);
+backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:.5px solid var(--line)}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#5ac8fa,#5856d6);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+header .who{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .who small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.bal{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:99px;padding:4px 4px 4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.bal i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:19px;line-height:1}
+main{padding:14px 16px;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:32px;letter-spacing:-.6px;margin:4px 0 14px}
+h2{font-size:13px;color:var(--sub);text-transform:uppercase;font-weight:500;margin:22px 14px 8px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.pad{padding:16px}
+.hero{border-radius:24px;padding:20px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0a84ff,#5e5ce6 55%,#bf5af2);position:relative;overflow:hidden}
+.hero b{font-size:21px;display:block}.hero div span{opacity:.85;font-size:14px}
+.hero::after{content:"";position:absolute;width:60px;height:200%;background:rgba(255,255,255,.18);transform:rotate(25deg);left:-90px;top:-50%;animation:shine 4s infinite}
+@keyframes shine{40%,100%{left:120%}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:var(--card);border-radius:22px;padding:18px 12px;text-align:center;animation:pop .45s cubic-bezier(.2,1.3,.4,1) backwards}
+.tile b{display:block;margin-top:8px;font-size:15px}.tile small{color:var(--sub);font-size:12px}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.emo{width:56px;height:56px;display:inline-grid;place-items:center;font-size:44px;line-height:1;vertical-align:middle;flex:none}
+.emo img{width:100%;height:100%}
+.emo.big{width:108px;height:108px;font-size:84px;animation:float 3s ease-in-out infinite}
+.emo.sm{width:30px;height:30px;font-size:24px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.center{text-align:center}
+.stage{position:relative;text-align:center;padding:6px 0 10px}
+.spark{position:absolute;font-size:18px;animation:tw 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+.field{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:0 8px 0 14px;min-height:52px}
+.field input,.field textarea,.field select{flex:1;width:100%;min-width:0;padding:14px 0;resize:none}
+.sheet .field{background:var(--fill)}
+.field+.field{margin-top:10px}
+.mini{background:var(--fill);color:var(--blue);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chips button{background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.chips button.on{background:var(--blue);color:#fff}
+.total{display:flex;justify-content:space-between;align-items:center;margin:16px 4px;font-size:15px;color:var(--sub)}
+.total b{font-size:26px;color:var(--text)}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;border-radius:15px;padding:15px;font-weight:600;font-size:17px;text-align:center;margin-top:10px}
+.btn.gray{background:var(--fill);color:var(--blue)}.btn.red{background:var(--red)}.btn.green{background:var(--green)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:.5px solid var(--line)}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;color:var(--sub);font-size:13px}
+.row .price{color:var(--blue);font-weight:700;white-space:nowrap}
+.chev{color:var(--sub);font-size:20px}
+.radio{border:2px solid transparent;background:var(--card);border-radius:18px;padding:15px 16px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px}
+.radio.on{border-color:#af52de;box-shadow:0 6px 24px rgba(175,82,222,.25)}
+.radio .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--sub);flex:none}
+.radio.on .dot{border:7px solid #af52de}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--fill);color:var(--sub)}
+.badge.done,.badge.hit{background:rgba(52,199,89,.18);color:var(--green)}
+.badge.cancelled{background:rgba(255,59,48,.16);color:var(--red)}
+.badge.wait{background:rgba(255,149,0,.18);color:var(--orange)}
+.flag{width:46px;height:32px;border-radius:7px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.22);transform-origin:left;animation:wave 2.6s ease-in-out infinite;flex:none}
+.flag.big{width:120px;height:82px;border-radius:14px}
+@keyframes wave{50%{transform:perspective(200px) rotateY(-18deg) skewY(2deg)}}
+.warn{background:rgba(255,149,0,.14);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
+.info{white-space:pre-line;font-size:14px}
+.cc{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#1c1c3c,#3a3a8c 60%,#0a84ff);box-shadow:0 14px 34px rgba(30,50,160,.35)}
+.cc .num{font:600 22px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:1px;margin:22px 0 12px;word-break:break-all}
+.cc .mini{background:rgba(255,255,255,.2);color:#fff}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;background:var(--glass);
+backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-radius:28px;padding:6px;border:.5px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.14)}
+nav button{flex:1;border-radius:22px;padding:6px 0;font-size:11px;font-weight:600;color:var(--sub)}
+nav button span{display:block;font-size:21px;line-height:1.3}
+nav button.on{background:var(--fill);color:var(--blue)}
+.back{color:var(--blue);font-weight:600;margin-bottom:8px}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:40;display:flex;align-items:flex-end;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-height:92vh;overflow-y:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .38s cubic-bezier(.2,.9,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:9px;background:var(--fill);margin:0 auto 14px}
+.sheet h3{font-size:21px;text-align:center;margin:8px 0 12px}
+#toast{position:fixed;top:12px;left:16px;right:16px;z-index:70;background:var(--card);border-radius:18px;padding:14px 16px;font-weight:600;font-size:14px;
+box-shadow:0 10px 40px rgba(0,0,0,.28);transform:translateY(-180%);transition:.4s cubic-bezier(.2,1.2,.4,1)}
+#toast.show{transform:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:var(--card);border-radius:16px;padding:14px}
+.stats b{display:block;font-size:19px}.stats small{color:var(--sub);font-size:12px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--blue);animation:rot .8s linear infinite;margin:40vh auto 0}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="toast"></div>
+<div id="app"><div class="spin"></div></div>
+<script>
+const TG = window.Telegram.WebApp;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const money = n => num(n) + " so'm";
+const emo = (code, cls = "") => {
+  if (!/^[0-9a-f_]{4,}$/.test(code)) return `<span class="emo ${cls}">${esc(code)}</span>`;
+  const ch = String.fromCodePoint(...code.split("_").map(x => parseInt(x, 16)));
+  return `<span class="emo ${cls}"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp" alt="${ch}" onerror="this.replaceWith(this.alt)"></span>`;
+};
+const flag = (cc, cls = "") => `<img class="flag ${cls}" src="https://flagcdn.com/w160/${encodeURIComponent(cc)}.png" alt="${esc(cc.toUpperCase())}">`;
+
+let S, tab = "home", page = null, adminTab = "stats", premiumId = null, form = {};
+
+const haptic = t => { try { t === "tap" ? TG.HapticFeedback.impactOccurred("light") : TG.HapticFeedback.notificationOccurred(t) } catch (e) {} };
+let toastTimer;
+function toast(msg, type = "success") {
+  const t = $("#toast");
+  t.textContent = (type === "error" ? "⚠️ " : "✅ ") + msg;
+  t.classList.add("show"); haptic(type);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+async function api(path, body = {}) {
+  const isForm = body instanceof FormData;
+  let r;
+  try {
+    r = await fetch("/api/" + path, {method: "POST", body: isForm ? body : JSON.stringify(body),
+      headers: {"X-Init-Data": TG.initData, ...(isForm ? {} : {"Content-Type": "application/json"})}});
+  } catch (e) { throw new Error("Internet aloqasini tekshiring") }
+  const d = await r.json().catch(() => ({error: "Server javob bermadi"}));
+  if (!r.ok || d.error) throw new Error(d.error || "Xato");
+  return d;
+}
+async function guard(btn, fn) {
+  if (btn) btn.disabled = true;
+  try { await fn() } catch (e) { e.message === "NO_MONEY" ? noMoney() : toast(e.message, "error") }
+  finally { if (btn) btn.disabled = false }
+}
+async function load() { S = await api("state"); render() }
+
+/* ---------- umumiy ---------- */
+function sheet(html) {
+  closeSheet();
+  const v = document.createElement("div");
+  v.className = "veil";
+  v.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`;
+  v.onclick = e => { if (e.target === v) closeSheet() };
+  document.body.append(v);
+  syncBack();
+}
+function closeSheet() { $(".veil")?.remove(); syncBack() }
+function syncBack() { try { (page || $(".veil")) ? TG.BackButton.show() : TG.BackButton.hide() } catch (e) {} }
+function goBack() { if ($(".veil")) return closeSheet(); page = null; render(); scrollTo(0, 0) }
+function go(t, p = null) { tab = t; page = p; closeSheet(); render(); scrollTo(0, 0); haptic("tap") }
+function noMoney() {
+  sheet(`<div class="center">${emo("1f4b0", "big")}<h3>Balans yetarli emas</h3><p style="color:var(--sub)">Balansingiz: ${money(S.user.balance)}</p></div>
+  <button class="btn" onclick="go('wallet')">Balansni to'ldirish</button><button class="btn gray" onclick="closeSheet()">Yopish</button>`);
+  haptic("error");
+}
+function success(text) {
+  sheet(`<div class="center">${emo("1f389", "big")}<h3>Buyurtma qabul qilindi</h3><p style="color:var(--sub)">${text}</p></div>
+  <button class="btn" onclick="go('orders')">Buyurtmalarim</button><button class="btn gray" onclick="closeSheet()">Yopish</button>`);
+  haptic("success");
+}
+async function purchase(btn, body, note = "Tayyor bo'lishi bilan bot xabar beradi.") {
+  await guard(btn, async () => { await api("buy", body); await load(); success(note) });
+}
+const cat = id => S.categories.find(c => c.id === id);
+const prods = id => S.products.filter(p => p.category_id === id);
+
+/* ---------- bosh sahifa ---------- */
+function home() {
+  const cats = S.categories.filter(c => c.active);
+  const sub = c => c.kind === "stars" ? `1 ⭐ = ${money(+S.settings.star_price)}` :
+    prods(c.id).length ? money(Math.min(...prods(c.id).map(p => p.price))) + " dan" : "Tez orada";
+  return `${S.settings.maintenance === "1" ? '<div class="warn" style="margin:0 0 12px">🛠 Texnik ishlar ketmoqda. Xaridlar vaqtincha yopiq.</div>' : ""}
+  <div class="hero">${emo("1f384")}<div><b>Yangi yil bilan! 🎊</b><span>Stars, Premium va donatlar bir joyda</span></div></div>
+  <div class="grid">${cats.map((c, i) => `<button class="tile" style="animation-delay:${i * 60}ms" onclick="go('home',${c.id})">
+    ${emo(c.emoji)}<b>${esc(c.title)}</b><small>${sub(c)}</small></button>`).join("")}</div>
+  <h2>Yordam</h2><div class="card"><button class="row" onclick="support()">${emo("1f4ac", "sm")}<span class="grow">Admin bilan bog'lanish</span><span class="chev">›</span></button></div>`;
+}
+function support() {
+  const u = S.settings.support.replace(/[^A-Za-z0-9_]/g, "");
+  TG.openTelegramLink("https://t.me/" + u);
+}
+function userField() {
+  return `<h2>Kimga yuboramiz?</h2><div class="field"><input id="uname" placeholder="@username" autocapitalize="off" autocomplete="off"
+   value="${esc(form.uname || "")}" oninput="form.uname=this.value"><button class="mini" onclick="self_()">O'zimga</button></div>`;
+}
+function self_() {
+  if (!S.user.username) return toast("Sizda username yo'q. Telegram sozlamalaridan qo'ying", "error");
+  form.uname = "@" + S.user.username; $("#uname").value = form.uname; haptic("tap");
+}
+function starsPage(c) {
+  const s = S.settings;
+  const sparks = [[8,20,0],[20,70,.7],[78,12,1.1],[88,62,.3],[68,85,1.6],[30,8,1.9]]
+    .map(([x, y, d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">⭐</span>`).join("");
+  return `<div class="stage">${sparks}${emo("2b50", "big")}<h1>${esc(c.title)}</h1></div>
+  <div class="field">${emo("2b50", "sm")}<input id="qty" inputmode="numeric" placeholder="Miqdor (${s.star_min} – ${s.star_max})"
+    value="${esc(form.qty || "")}" oninput="qtyInput(this)"></div>
+  <div class="chips">${[50, 100, 250, 500, 1000, 2500, 5000, 10000].filter(n => n >= +s.star_min && n <= +s.star_max)
+    .map(n => `<button onclick="form.qty='${n}';$('#qty').value=${n};qtyInput($('#qty'))">⭐ ${num(n)}</button>`).join("")}</div>
+  ${userField()}
+  <div class="total"><span>Jami</span><b id="sum">0 so'm</b></div>
+  <button class="btn" onclick="confirmTg(this,'stars')">Sotib olish</button>`;
+}
+function qtyInput(el) {
+  el.value = el.value.replace(/\D/g, "").slice(0, 7); form.qty = el.value;
+  $("#sum").textContent = money((+el.value || 0) * S.settings.star_price);
+}
+function premiumPage(c) {
+  const list = prods(c.id);
+  if (!list.some(p => p.id === premiumId)) premiumId = list[0]?.id;
+  const best = [...list].sort((a, b) => a.price / a.value - b.price / b.value)[0];
+  return `<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">✨</span>`).join("")}
+    ${emo("1f48e", "big")}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
+  <div class="chips" style="justify-content:center">${["🚀 2x limit", "⚡ Tez yuklash", "🎙 Ovozdan matn", "😎 Emoji status"].map(x => `<button>${x}</button>`).join("")}</div>
+  ${list.map(p => `<button class="radio ${p.id === premiumId ? "on" : ""}" onclick="premiumId=${p.id};haptic('tap');render()">
+    <span class="dot"></span><span style="flex:1"><b>${esc(p.title)}</b> ${p.id === best.id && list.length > 1 ? '<span class="badge hit">ENG FOYDALI</span>' : ""}
+    <br><small style="color:var(--sub)">oyiga ~${money(Math.round(p.price / p.value))}</small></span><b>${money(p.price)}</b></button>`).join("")}
+  ${userField()}
+  <button class="btn" style="background:linear-gradient(90deg,#007aff,#af52de,#ff2d55)" onclick="confirmTg(this,'premium')">Sotib olish</button>`;
+}
+async function confirmTg(btn, kind) {
+  const username = (form.uname || "").trim();
+  let body, title, price, value;
+  if (kind === "stars") {
+    value = +form.qty;
+    if (!value || value < +S.settings.star_min || value > +S.settings.star_max)
+      return toast(`Miqdor ${S.settings.star_min} dan ${S.settings.star_max} gacha`, "error");
+    price = value * S.settings.star_price; title = `${num(value)} Stars`; body = {kind, quantity: value};
+  } else {
+    const p = S.products.find(x => x.id === premiumId);
+    if (!p) return toast("Tarifni tanlang", "error");
+    value = +p.value; price = p.price; title = "Premium " + p.title; body = {product_id: p.id};
+  }
+  if (!username) return toast("Username yozing yoki O'zimga tugmasini bosing", "error");
+  if (price > S.user.balance) return noMoney();
+  await guard(btn, async () => {
+    btn.textContent = "Tekshirilmoqda…";
+    try {
+      const r = await api("check_user", {kind, username, value});
+      sheet(`<div class="center">${emo(kind === "stars" ? "2b50" : "1f48e", "big")}<h3>Tasdiqlaysizmi?</h3></div>
+      <div class="card" style="background:var(--fill)"><div class="row"><span class="grow">Mahsulot</span><b>${title}</b></div>
+      <div class="row"><span class="grow">Kimga</span><b>${r.name ? esc(r.name) + " · " : ""}@${esc(r.username)}</b></div>
+      <div class="row"><span class="grow">Narxi</span><b>${money(price)}</b></div></div>
+      <button class="btn" id="ok">Ha, sotib olaman</button><button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
+      $("#ok").onclick = e => purchase(e.target, {...body, price, username: r.username});
+    } finally { btn.textContent = "Sotib olish" }
+  });
+}
+function listPage(c) {
+  const list = prods(c.id);
+  const head = `<div class="stage">${emo(c.emoji, "big")}<h1>${esc(c.title)}</h1></div>`;
+  if (c.kind === "number") return head + `<h2>Davlatni tanlang</h2><div class="card">${list.map(p => `<button class="row" onclick="order(${p.id})">
+    ${flag(p.value)}<span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span><span class="chev">›</span></button>`).join("")}</div>`;
+  if (!list.length) return head + '<p class="center" style="color:var(--sub)">Hozircha mahsulot yo\'q</p>';
+  return head + `<div class="grid">${list.map((p, i) => `<button class="tile" style="animation-delay:${Math.min(i, 12) * 35}ms" onclick="order(${p.id})">
+    ${emo(c.kind === "roblox" ? "1fa99" : c.emoji)}<b>${esc(p.title)}</b><small style="color:var(--blue);font-weight:700;font-size:14px">${money(p.price)}</small></button>`).join("")}</div>`;
+}
+function order(id) {
+  const p = S.products.find(x => x.id === id), c = cat(p.category_id);
+  haptic("tap");
+  const inp = (i, ph, extra = "") => `<div class="field"><input id="${i}" placeholder="${ph}" autocapitalize="off" autocomplete="off" ${extra}></div>`;
+  let top = `<div class="center">${emo(c.emoji, "big")}</div>`, fields = "", note = "";
+  if (c.kind === "roblox") {
+    fields = inp("f_login", "Roblox login (username)") + `<div class="field"><input id="f_password" type="password" placeholder="Roblox parol" autocomplete="off">
+      <button class="mini" onclick="const i=$('#f_password');i.type=i.type==='password'?'text':'password'">👁</button></div>` +
+      inp("f_note", "Izoh (ixtiyoriy, masalan 2FA kodi)");
+    note = "⚠️ Parol faqat buyurtmani bajarish uchun adminga yuboriladi va buyurtma yopilgach o'chiriladi. Roblox qoidalari parol ulashishni taqiqlaydi — akkaunt xavfi o'zingizda. Robux tushgach parolni almashtiring.";
+  } else if (c.kind === "pubg") {
+    fields = inp("f_player_id", "PUBG ID raqamingiz", 'inputmode="numeric"');
+    note = "ID ni diqqat bilan tekshiring. UC yuborilgach qaytarib bo'lmaydi.";
+  } else if (c.kind === "number") {
+    top = `<div class="center">${flag(p.value, "big")}</div>`;
+    note = "⚠️ Faqat norasmiy Telegram ilovasidan kiring. Sotib olingan raqamni bekor qilib bo'lmaydi.";
+  } else fields = inp("f_field_value", esc(c.field || "Kerakli ma'lumotni yozing"));
+  sheet(`${top}<h3>${esc(c.kind === "number" ? p.title : c.title + " — " + p.title)}</h3>
+    <div class="total"><span>Narxi</span><b>${money(p.price)}</b></div>${fields}
+    ${note ? `<div class="warn">${note}</div>` : ""}<button class="btn" id="ok">Sotib olish</button>`);
+  $("#ok").onclick = e => {
+    const body = {product_id: id, price: p.price};
+    for (const el of document.querySelectorAll("[id^=f_]")) {
+      body[el.id.slice(2)] = el.value.trim();
+      if (!el.value.trim() && el.id !== "f_note") return toast("Barcha maydonlarni to'ldiring", "error");
+    }
+    if (p.price > S.user.balance) return noMoney();
+    purchase(e.target, body, c.kind === "number" ? "Raqam botga va Buyurtmalarim bo'limiga keladi." : undefined);
+  };
+}
+function numberWarning(id) {
+  sheet(`<h3>⚠️ Raqam olishdan oldin diqqat bilan o'qing</h3><div class="info">ℹ️ <b>Bu qanday xizmat?</b>
+Siz tayyor Telegram akkauntiga kirish uchun raqam olasiz. Raqamni Telegram ilovasiga kiritasiz, tasdiqlash kodi esa shu botga keladi.
+
+⚙️ <b>Qanday foydalaniladi?</b>
+1️⃣ Davlatni tanlang va raqamni sotib oling.
+2️⃣ Norasmiy Telegram ilovasini oching — masalan, Nekogram, Nicegram yoki Plus Messenger.
+3️⃣ Raqamni kiriting — kod kelishi bilan bot uni sizga o'zi yuboradi.
+
+⚠️ <b>Albatta bajaring:</b>
+• Faqat norasmiy Telegram ilovasidan kiring. Rasmiy ilova orqali kirsangiz, raqam ishlamasligi mumkin — bunday holatda pul qaytarilmaydi.
+• Kod faqat bir marta beriladi — uni darhol kiriting.
+• Raqam faqat Telegram uchun, sotib olingach bekor qilinmaydi.</div>
+  <button class="btn" onclick="closeSheet();page=${id};render();scrollTo(0,0)">Tushundim, davom etish</button>
+  <button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
+}
+
+/* ---------- buyurtmalar ---------- */
+const STATUS = {processing: ["Yuborilmoqda", "wait"], manual: ["Jarayonda", "wait"], wait_number: ["Raqam kutilmoqda", "wait"],
+  number_sent: ["Raqam berildi", "wait"], code_requested: ["Kod kutilmoqda", "wait"], done: ["Bajarildi", "done"], cancelled: ["Bekor qilindi", "cancelled"]};
+const badge = s => `<span class="badge ${STATUS[s]?.[1]}">${STATUS[s]?.[0] || esc(s)}</span>`;
+const when = d => new Date(d).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+function orders() {
+  return `<h1>Buyurtmalar</h1>` + (S.orders.length ? `<div class="card">${S.orders.map(o => `<div class="row" style="flex-wrap:wrap">
+    <span class="grow"><b>${esc(o.title)}</b><small>#${o.id} · ${when(o.created)} · ${money(o.price)}</small>
+    ${o.number ? `<small>📱 <b style="user-select:text">${esc(o.number)}</b></small>` : ""}</span>${badge(o.status)}
+    ${o.status === "number_sent" ? `<button class="btn" onclick="askCode(this,${o.id})">📩 Kodni olish</button>` : ""}</div>`).join("")}</div>`
+    : `<div class="center" style="margin-top:60px">${emo("1f4e6", "big")}<p style="color:var(--sub)">Hali buyurtma yo'q</p></div>`)
+    + `<button class="btn gray" onclick="guard(this,load)">🔄 Yangilash</button>`;
+}
+const askCode = (btn, id) => guard(btn, async () => { await api("order/code", {id}); toast("So'rov yuborildi. Kod botga keladi"); await load() });
+
+/* ---------- balans ---------- */
+let card = null;
+function wallet() {
+  const head = `<h1>Balans</h1><div class="hero">${emo("1f4b0")}<div><span>Hisobingizda</span><b style="font-size:28px">${money(S.user.balance)}</b></div></div>`;
+  if (S.topup) {
+    const n = S.settings.card_number;
+    return head + `<h2>Kartaga o'tkazing</h2><div class="cc"><div class="line"><span>axisra.uz</span><span>💳</span></div>
+      <div class="num">${esc(n)}</div><div class="line"><span>${esc(S.settings.card_holder)}</span><button class="mini" onclick="copy('${n.replace(/\D/g, "")}')">Nusxalash</button></div></div>
+      <div class="card pad" style="margin-top:12px"><div class="line"><span><small style="color:var(--sub)">Aynan shu summani tashlang</small><br><b style="font-size:26px">${money(S.topup.pay_amount)}</b></span>
+      <button class="mini" onclick="copy('${S.topup.pay_amount}')">Nusxalash</button></div></div>
+      <div class="warn">Summa bir so'mga ham farq qilmasin, aks holda to'lov topilmasligi mumkin. To'lov 30 daqiqa ichida qilinsin.</div>
+      <h2>Chekni yuklang</h2><div class="field"><input type="file" id="file" accept="image/*,application/pdf"></div>
+      <button class="btn green" onclick="sendReceipt(this)">Chekni yuborish</button>
+      <button class="btn gray" onclick="guard(this,async()=>{await api('topup/cancel');await load()})">Bekor qilish</button>`;
+  }
+  return head + `<h2>To'ldirish summasi</h2><div class="field"><input id="amount" inputmode="numeric" placeholder="Masalan: 10000"><span style="color:var(--sub);padding-right:8px">so'm</span></div>
+  <div class="chips">${[10000, 20000, 50000, 100000, 200000, 500000].map(n => `<button onclick="$('#amount').value=${n};haptic('tap')">${num(n)}</button>`).join("")}</div>
+  <button class="btn" onclick="topup(this)">To'ldirish</button>
+  <p style="color:var(--sub);font-size:13px;margin:12px">Karta orqali. Eng kami ${money(+S.settings.topup_min)}. To'lovni aniqlash uchun summaga ozgina qo'shiladi va hammasi balansingizga tushadi.</p>`;
+}
+const topup = btn => guard(btn, async () => {
+  const amount = +$("#amount").value.replace(/\D/g, "");
+  if (!amount) throw new Error("Summani yozing");
+  await api("topup", {amount}); await load();
+});
+const sendReceipt = btn => guard(btn, async () => {
+  const f = $("#file").files[0];
+  if (!f) throw new Error("Chek rasmini tanlang");
+  if (f.size > 10 * 1024 * 1024) throw new Error("Fayl 10 MB dan kichik bo'lsin");
+  const d = new FormData(); d.append("id", S.topup.id); d.append("file", f);
+  await api("topup/receipt", d); await load();
+  sheet(`<div class="center">${emo("2705", "big")}<h3>Chek yuborildi</h3><p style="color:var(--sub)">Admin tasdiqlagach bot xabar beradi.</p></div><button class="btn" onclick="closeSheet()">Yaxshi</button>`);
+});
+function copy(t) {
+  navigator.clipboard?.writeText(t).then(() => toast("Nusxalandi"), () => toast("Nusxalab bo'lmadi", "error"));
+}
+
+/* ---------- admin ---------- */
+let A = {};
+const ATABS = {stats: "📊 Hisobot", orders: "🧾 Buyurtma", users: "👥 Userlar", goods: "📦 Mahsulot", cast: "📣 Xabar", set: "⚙️ Sozlama"};
+function admin() {
+  setTimeout(adminLoad);
+  return `<h1>Admin panel</h1><div class="chips">${Object.entries(ATABS).map(([k, v]) => `<button class="${k === adminTab ? "on" : ""}" onclick="adminTab='${k}';render()">${v}</button>`).join("")}</div><div id="abody"></div>`;
+}
+async function adminLoad() {
+  const t = adminTab, box = () => adminTab === t && $("#abody");
+  try {
+    if (t === "stats") {
+      const d = await api("admin/stats"), s = d.stats;
+      const items = [["Klientlar", s.users], ["Bugun qo'shildi", s.users_today], ["Bugungi buyurtma", s.orders_today], ["Bugungi savdo", money(s.sales_today)],
+        ["Umumiy savdo", money(s.sales_total)], ["Bugungi to'ldirish", money(s.topups_today)], ["Jami to'ldirish", money(s.topups_total)], ["Userlar balansi", money(s.balances)], ["Bloklangan", s.banned]];
+      if (box()) box().innerHTML = `<div class="stats">${items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+        <h2>Bugun sotilgan mahsulotlar</h2><div class="card">${d.by_kind.map(k => `<div class="row"><span class="grow">${esc(k.kind)} × ${k.n}</span><b>${money(k.total)}</b></div>`).join("") || '<div class="row">Hali yo\'q</div>'}</div>`;
+    } else if (t === "orders") {
+      const d = await api("admin/orders");
+      A.orders = d.orders;
+      if (box()) box().innerHTML = `${d.topups.length ? `<h2>Kutilayotgan cheklar (rasmi botda)</h2><div class="card">${d.topups.map(x => `<div class="row" style="flex-wrap:wrap">
+        <span class="grow"><b>${money(x.pay_amount)}</b><small>#${x.id} · ${esc(x.name)} ${x.username ? "@" + esc(x.username) : ""}</small></span>
+        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:true},'Tasdiqlansinmi?')">✅</button>
+        <button class="mini" onclick="act(this,'topup_action',{id:${x.id},approve:false},'Rad etilsinmi?')">❌</button></div>`).join("")}</div>` : ""}
+        <h2>Buyurtmalar</h2><div class="card">${d.orders.map(o => `<button class="row" onclick="adminOrder(${o.id})"><span class="grow"><b>${esc(o.title)}</b>
+        <small>#${o.id} · ${esc(o.name)} ${o.username ? "@" + esc(o.username) : ""}${o.target ? " → @" + esc(o.target) : ""} · ${money(o.price)}</small></span>${badge(o.status)}</button>`).join("") || '<div class="row">Hali yo\'q</div>'}</div>`;
+    } else if (t === "users") {
+      if (box()) box().innerHTML = `<div class="field"><input id="q" placeholder="ID, ism yoki username"><button class="mini" onclick="findUsers()">Qidirish</button></div>
+        <div id="ulist" style="margin-top:12px"></div><button class="btn gray" onclick="act(this,'export',{},null,'Fayl botga yuborildi')">📄 Userlarni CSV qilib olish</button>`;
+      await findUsers();
+    } else if (t === "goods") {
+      if (box()) box().innerHTML = S.categories.map(c => `<h2>${esc(c.title)} ${c.active ? "" : "(yashirilgan)"}</h2><div class="card">
+        <button class="row" onclick="editCat(${c.id})">✏️<span class="grow">Kategoriyani o'zgartirish</span><span class="chev">›</span></button>
+        ${c.kind === "stars" ? `<div class="row"><span class="grow">Narx "Sozlama" bo'limida</span></div>` :
+          prods(c.id).map(p => `<button class="row" onclick="editProd(${c.id},${p.id})"><span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span></button>`).join("") +
+          `<button class="row" style="color:var(--blue)" onclick="editProd(${c.id})">＋ Mahsulot qo'shish</button>`}</div>`).join("")
+        + `<button class="btn" onclick="editCat()">＋ Kategoriya qo'shish</button>`;
+    } else if (t === "cast") {
+      if (box()) box().innerHTML = `<div class="field"><textarea id="msg" rows="6" placeholder="Hamma userlarga boradigan xabar"></textarea></div>
+        <button class="btn" onclick="act(this,'broadcast',{text:$('#msg').value},'Hammaga yuborilsinmi?','Yuborish boshlandi')">📣 Yuborish</button>`;
+    } else {
+      const d = await api("admin/settings_get");
+      const L = {card_number: "Karta raqami", card_holder: "Karta egasi", star_price: "1 Stars narxi", star_min: "Min Stars", star_max: "Max Stars",
+        topup_min: "Min to'ldirish", topup_max: "Max to'ldirish", support: "Admin username (@siz)", auto_fragment: "Fragment avto", maintenance: "Texnik ishlar"};
+      if (box()) box().innerHTML = Object.entries(L).map(([k, v]) => `<h2>${v}</h2><div class="field">${["auto_fragment", "maintenance"].includes(k)
+          ? `<select data-k="${k}"><option value="1" ${d.settings[k] === "1" ? "selected" : ""}>Yoqilgan</option><option value="0" ${d.settings[k] === "0" ? "selected" : ""}>O'chirilgan</option></select>`
+          : `<input data-k="${k}" value="${esc(d.settings[k])}">`}</div>`).join("")
+        + `<button class="btn" onclick="saveSettings(this)">Saqlash</button>
+        <div class="warn">Fragment: ${d.fragment ? "✅ sozlangan" : "❌ sozlanmagan — Stars/Premium adminga qo'lda keladi"}</div>
+        <button class="btn gray" onclick="showWallet(this)">👛 Hamyon balansini ko'rish</button>`;
+    }
+  } catch (e) { toast(e.message, "error") }
+}
+const act = (btn, name, body, question, done = "Bajarildi") => {
+  const run = b => guard(b, async () => { await api("admin/" + name, body); closeSheet(); toast(done); await load() });
+  if (!question) return run(btn);
+  sheet(`<h3>${question}</h3><button class="btn" id="yes">Ha</button><button class="btn gray" onclick="closeSheet()">Yo'q</button>`);
+  $("#yes").onclick = e => run(e.target);
+};
+function adminOrder(id) {
+  const o = A.orders.find(x => x.id === id);
+  if (["done", "cancelled", "processing"].includes(o.status)) return;
+  const manual = o.status === "manual";
+  sheet(`<h3>#${id} ${esc(o.title)}</h3>
+    <button class="btn gray" onclick="act(this,'order_action',{id:${id},do:'resend'},null,'Botga yuborildi')">Ma'lumotlarni botga yuborish</button>
+    ${manual ? `<button class="btn green" onclick="act(this,'order_action',{id:${id},do:'done'},'Yuborilganini tasdiqlaysizmi?')">✅ Tasdiqlash</button>` : ""}
+    <button class="btn red" onclick="act(this,'order_action',{id:${id},do:'cancel'},'Bekor qilib pulni qaytaramizmi?')">❌ Bekor qilish</button>`);
+}
+async function findUsers() {
+  const d = await api("admin/users", {q: $("#q")?.value || ""});
+  A.users = d.users;
+  const box = $("#ulist");
+  if (box) box.innerHTML = `<div class="card">${d.users.map(u => `<button class="row" onclick="userSheet('${u.id}')"><span class="grow"><b>${esc(u.name)}</b> ${u.banned ? "⛔️" : ""}
+    <small>${u.username ? "@" + esc(u.username) + " · " : ""}${u.id}</small></span><span class="price">${money(u.balance)}</span></button>`).join("") || '<div class="row">Topilmadi</div>'}</div>`;
+}
+function userSheet(id) {
+  const u = A.users.find(x => String(x.id) === id);
+  sheet(`<h3>${esc(u.name)}</h3><p class="center" style="color:var(--sub)">${u.id} · ${money(u.balance)}</p>
+    <div class="field"><input id="delta" inputmode="numeric" placeholder="Summa"></div>
+    <button class="btn green" onclick="changeBal(this,${u.id},1)">＋ Balans qo'shish</button>
+    <button class="btn gray" onclick="changeBal(this,${u.id},-1)">－ Balans olish</button>
+    <button class="btn red" onclick="act(this,'ban',{id:${u.id},banned:${!u.banned}})">${u.banned ? "Blokdan chiqarish" : "Bloklash (ban)"}</button>`);
+}
+function changeBal(btn, id, sign) {
+  const n = +$("#delta").value.replace(/\D/g, "");
+  if (!n) return toast("Summani yozing", "error");
+  act(btn, "balance", {id, delta: n * sign});
+}
+const fl = (id, ph, v = "") => `<div class="field"><input id="${id}" placeholder="${ph}" value="${esc(v)}"></div>`;
+function editCat(id) {
+  const c = id ? cat(id) : null;
+  sheet(`<h3>${c ? "Kategoriya" : "Yangi kategoriya"}</h3>${fl("c_title", "Nomi", c?.title)}
+    ${c ? "" : fl("c_emoji", "Emoji (masalan 🎁)")}${!c || c.kind === "custom" ? fl("c_field", "Mijozdan nima so'ralsin? (masalan: ID raqam)", c?.field) : ""}
+    ${c ? `<div class="field"><select id="c_active"><option value="1">Ko'rinadi</option><option value="0" ${c.active ? "" : "selected"}>Yashirilgan (o'chirilgan)</option></select></div>` : ""}
+    <button class="btn" id="ok">Saqlash</button>`);
+  $("#ok").onclick = e => act(e.target, "category_save", {id, title: $("#c_title").value, emoji: $("#c_emoji")?.value,
+    field: $("#c_field")?.value || "", active: $("#c_active") ? $("#c_active").value === "1" : true});
+}
+function editProd(cid, id) {
+  const c = cat(cid), p = id ? S.products.find(x => x.id === id) : null;
+  const hint = {premium: "Necha oy: 3, 6 yoki 12", number: "Davlat kodi: uz, us, tr…", roblox: "Robux soni", pubg: "UC soni"}[c.kind] || "Qiymat (ixtiyoriy)";
+  sheet(`<h3>${p ? "Mahsulot" : "Yangi mahsulot"}</h3>${fl("p_title", "Nomi", p?.title)}${fl("p_price", "Narxi (so'm)", p?.price)}${fl("p_value", hint, p?.value)}
+    <button class="btn" id="ok">Saqlash</button>${p ? `<button class="btn red" onclick="act(this,'product_delete',{id:${id}},'O\\'chirilsinmi?')">O'chirish</button>` : ""}`);
+  $("#ok").onclick = e => act(e.target, "product_save", {id, category_id: cid, title: $("#p_title").value,
+    price: $("#p_price").value.replace(/\D/g, ""), value: $("#p_value").value});
+}
+const saveSettings = btn => act(btn, "settings_save", {settings: Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e => [e.dataset.k, e.value]))}, null, "Saqlandi");
+const showWallet = btn => guard(btn, async () => { const d = await api("admin/wallet"); sheet(`<h3>👛 Hamyon</h3><p style="white-space:pre-line;word-break:break-all">${esc(d.wallet)}</p>`) });
+
+/* ---------- chizish ---------- */
+function render() {
+  const u = S.user, c = page && cat(page);
+  let body;
+  if (tab === "home" && c) body = `<button class="back" onclick="goBack()">‹ Orqaga</button>` + (c.kind === "stars" ? starsPage(c) : c.kind === "premium" ? premiumPage(c) : listPage(c));
+  else body = {home, orders, wallet, admin}[tab]();
+  const tabs = [["home", "🏠", "Do'kon"], ["orders", "🧾", "Buyurtmalar"], ["wallet", "💳", "Balans"], ...(S.admin ? [["admin", "⚙️", "Admin"]] : [])];
+  $("#app").innerHTML = `<header><div class="ava">${esc((u.name || "?")[0])}</div><div class="who">${esc(u.name)}<small>axisra.uz shop</small></div>
+    <button class="bal" onclick="go('wallet')">${money(u.balance)}<i>+</i></button></header><main>${body}</main>
+    <nav>${tabs.map(([k, i, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join("")}</nav>`;
+  syncBack();
+}
+// Raqamlar bo'limiga kirishdan oldin ogohlantirish
+const goRaw = go;
+go = (t, p = null) => (p && cat(p)?.kind === "number") ? numberWarning(p) : goRaw(t, p);
+
+/* ---------- qor ---------- */
+(() => {
+  const cv = $("#snow"), x = cv.getContext("2d");
+  let W, H, flakes;
+  const size = () => {
+    const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + "px"; cv.style.height = H + "px"; x.setTransform(d, 0, 0, d, 0, 0);
+    flakes = Array.from({length: 55}, () => ({x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: .25 + Math.random() * .8, p: Math.random() * 6}));
+  };
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue("--snow");
+    for (const f of flakes) {
+      f.y += f.s; f.p += .01; f.x += Math.sin(f.p) * .35;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fillStyle = `rgba(${rgb},${.35 + f.r / 8})`; x.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  addEventListener("resize", size); size(); tick();
+})();
+
+/* ---------- start ---------- */
+TG.ready(); TG.expand();
+const theme = () => document.documentElement.dataset.theme = TG.colorScheme || "light";
+theme(); TG.onEvent("themeChanged", theme);
+try { TG.BackButton.onClick(goBack) } catch (e) {}
+// Ilovaga qaytganda balans va holatlarni yangilash (yozilayotgan maydonlarga tegmasdan)
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !$(".veil") && tab === "orders") load().catch(() => {}) });
+load().catch(e => $("#app").innerHTML = `<div class="center" style="padding:80px 24px">${emo("26a0_fe0f", "big")}<h3>${esc(e.message)}</h3><button class="btn" onclick="location.reload()">Qayta urinish</button></div>`);
+</script>
+</body>
+</html>
