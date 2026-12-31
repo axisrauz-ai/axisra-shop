@@ -64,6 +64,16 @@ async def say(uid: int, text: str, markup=None):
         log.warning("Xabar yuborilmadi (%s): %s", uid, e)
 
 
+async def notify(uid: int, text: str, order: int | None = None):
+    """Mijozga qisqa ogohlantirish. Raqam, kod va tafsilotlar faqat mini appda ko'rinadi."""
+    markup = None
+    if APP_URL.startswith("https://"):
+        url = f"{APP_URL}/?order={order}" if order else APP_URL
+        markup = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="📲 Ilovada ko'rish", web_app=WebAppInfo(url=url))]])
+    await say(uid, text, markup)
+
+
 async def say_admins(text: str, markup=None) -> list[list[int]]:
     sent = []
     for a in ADMINS:
@@ -140,10 +150,6 @@ async def place_order(o):
         background(run_auto(o["id"]))
     else:
         await notify_order(o)
-    if o["kind"] == "number":
-        await say(o["user_id"], f"✅ #{o['id']} <b>{esc(o['title'])}</b> sotib olindi.\n⏳ Admin raqam yubormoqda, kuting.")
-    else:
-        await say(o["user_id"], f"✅ #{o['id']} <b>{esc(o['title'])}</b> qabul qilindi.\n⏳ Tayyor bo'lishi bilan xabar beramiz.")
 
 
 async def run_auto(oid: int):
@@ -167,10 +173,7 @@ async def run_auto(oid: int):
 
 
 async def finish_message(o):
-    what = {"roblox": "Robux hisobingizga tushdi 🎉\nXavfsizlik uchun Roblox parolingizni almashtiring.",
-            "pubg": "UC hisobingizga tushdi 🎉", "stars": "Stars yuborildi ⭐", "premium": "Premium yoqildi 💎"}
-    await say(o["user_id"], f"✅ <b>#{o['id']} {esc(o['title'])}</b>\n{what.get(o['kind'], 'Buyurtmangiz bajarildi 🎉')}",
-              app_button())
+    await notify(o["user_id"], f"✅ Admin #{o['id']} buyurtmangizni bajardi.", o["id"])
 
 
 async def complete_order(oid: int) -> bool:
@@ -192,8 +195,7 @@ async def cancel_order(oid: int) -> bool:
     merged = dict(o)
     merged["data"] = before["data"]
     await scrub(merged)
-    await say(o["user_id"], f"❌ <b>#{o['id']} {esc(o['title'])}</b> bekor qilindi.\n💰 {money(o['price'])} balansingizga qaytarildi.",
-              app_button())
+    await notify(o["user_id"], f"❌ #{o['id']} buyurtma bekor qilindi, pul balansga qaytdi.", o["id"])
     return True
 
 
@@ -205,7 +207,6 @@ async def request_code(oid: int, uid: int) -> bool:
     if not o:
         return False
     await notify_order(o, "📩 Mijoz KOD so'rayapti")
-    await say(uid, "⏳ So'rov yuborildi. Kod tayyor bo'lishi bilan shu yerga keladi.")
     return True
 
 
@@ -238,7 +239,8 @@ async def submit_receipt(topup_id: int, uid: int, content: bytes | str, filename
     if not delivered:
         await db.pool.execute("UPDATE topups SET status='waiting' WHERE id=$1", topup_id)
         return False
-    await say(uid, "🧾 Chek qabul qilindi. Admin tekshirgach balansingiz to'ldiriladi.")
+    if isinstance(content, str):  # chek botga rasm qilib yuborilgan
+        await notify(uid, "🧾 Chek qabul qilindi. Admin tekshiradi.")
     return True
 
 
@@ -250,11 +252,8 @@ async def decide_topup(tid: int, approve: bool) -> bool:
             return False
         if approve:
             await c.execute("UPDATE users SET balance=balance+$2 WHERE id=$1", t["user_id"], t["pay_amount"])
-    if approve:
-        u = await db.user(t["user_id"])
-        await say(t["user_id"], f"✅ Balansingizga <b>{money(t['pay_amount'])}</b> qo'shildi.\n💰 Balans: {money(u['balance'])}", app_button())
-    else:
-        await say(t["user_id"], f"❌ #{t['id']} to'lov cheki rad etildi. Xato bo'lsa admin bilan bog'laning.", app_button())
+    await notify(t["user_id"], "✅ Admin to'lovingizni tasdiqladi, balans to'ldirildi." if approve
+                 else f"❌ Admin #{t['id']} to'lov chekini rad etdi.")
     return True
 
 
@@ -292,11 +291,11 @@ async def get_state(admin: int) -> dict | None:
 
 
 async def send_code(oid: int, code: str, password: str | None) -> bool:
-    o = await db.move(oid, ("code_requested",), "done")
+    full = f"{code}, {password}" if password else code
+    o = await db.move(oid, ("code_requested",), "done", {"code": full})
     if not o:
         return False
-    full = f"{code}, {password}" if password else code
-    await say(o["user_id"], f"🔐 <b>#{o['id']}</b> Telegram kodi{' va 2FA parol' if password else ''}:\n\n<code>{esc(full)}</code>")
+    await notify(o["user_id"], f"🔐 Admin #{o['id']} uchun kodni yubordi.", o["id"])
     await scrub(o)
     return True
 
@@ -345,11 +344,7 @@ async def admin_text(m: Message):
         await set_state(m.from_user.id, None)
         if not o:
             return await m.answer("Bu buyurtma allaqachon yopilgan.")
-        await say(o["user_id"],
-                  f"📱 <b>#{oid} raqamingiz:</b>\n\n<code>{esc(value)}</code>\n\n"
-                  "1️⃣ Norasmiy Telegram ilovasiga (Nekogram, Nicegram, Plus Messenger) raqamni kiriting.\n"
-                  "2️⃣ Keyin <b>Kodni olish</b> tugmasini bosing.\n\n⚠️ Rasmiy ilovadan kirmang.",
-                  kb([("📩 Kodni olish", f"u:code:{oid}")]))
+        await notify(o["user_id"], f"📱 Admin #{oid} uchun raqam yubordi.", oid)
         await m.answer(f"✅ Raqam mijozga yuborildi (#{oid}).")
     elif st["step"] == "code":
         await set_state(m.from_user.id, {"step": "2fa", "order": oid, "code": value})
