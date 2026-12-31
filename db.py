@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
 DEFAULT_SETTINGS = {
-    "card_number": "", "card_holder": "", "star_price": "200", "star_min": "50", "star_max": "10000",
+    "card_number": "5614 6826 1949 0776", "card_holder": "", "star_price": "200", "star_min": "50", "star_max": "10000",
     "topup_min": "5000", "topup_max": "10000000", "auto_fragment": "1", "maintenance": "0", "support": "axisra",
 }
 
@@ -69,6 +69,9 @@ async def init(url: str):
         await c.execute(SCHEMA)
         for k, v in DEFAULT_SETTINGS.items():
             await c.execute("INSERT INTO settings VALUES($1,$2) ON CONFLICT DO NOTHING", k, v)
+        # oldingi versiyada karta bo'sh saqlangan bo'lsa to'ldiriladi (admin kiritganiga tegilmaydi)
+        await c.execute("UPDATE settings SET value=$1 WHERE key='card_number' AND value=''",
+                        DEFAULT_SETTINGS["card_number"])
         if not await c.fetchval("SELECT count(*) FROM categories"):
             for i, (kind, title, emoji, products) in enumerate(SEED):
                 cid = await c.fetchval(
