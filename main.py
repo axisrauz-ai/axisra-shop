@@ -381,12 +381,15 @@ async def health(_):
     return web.Response(text="ok")
 
 
-async def logo(request):
-    """Ixtiyoriy: GitHub'ga roblox.png / pubg.png qo'yilsa, ilovada shu rasm chiqadi."""
-    path = ROOT / f"{request.match_info['name']}.png"
-    if not path.is_file():
+IMAGES = ("premium.gif", "stars.gif", "premium_s.png", "stars_s.png", "roblox.png", "robux.png", "pubg.png",
+          "uc.jpg", "phone.jpg")
+
+
+async def image(request):
+    path = ROOT / request.match_info["name"]
+    if request.match_info["name"] not in IMAGES or not path.is_file():
         raise web.HTTPNotFound()
-    return web.FileResponse(path)
+    return web.FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
 
 async def recover():
@@ -401,7 +404,7 @@ def make_app() -> web.Application:
     app = web.Application(middlewares=[api_guard], client_max_size=12 * 1024 * 1024)
     app.router.add_get("/", index)
     app.router.add_get("/health", health)
-    app.router.add_get("/logo/{name:roblox|pubg}.png", logo)
+    app.router.add_get("/img/{name}", image)
     app.router.add_post("/api/state", state)
     app.router.add_post("/api/check_user", check_user)
     app.router.add_post("/api/buy", buy)
