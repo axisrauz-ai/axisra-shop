@@ -55,7 +55,11 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 @keyframes marq{to{transform:translateX(-50%)}}
 .orb{width:120px;height:120px;margin:0 auto;position:relative;animation:float 3s ease-in-out infinite}
 .orb::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--glow);filter:blur(26px);opacity:.55;animation:pulse 2.2s ease-in-out infinite}
-.orb svg{position:relative;width:100%;height:100%}
+.orb img{position:relative;width:100%;height:100%}
+.app-ic.clear.ok{background:none!important;box-shadow:none}.app-ic.clear.ok .ic{display:none}
+.burst{position:fixed;z-index:55;width:22px;height:22px;pointer-events:none;margin:-11px 0 0 -11px}
+.banner{height:190px;border-radius:24px;overflow:hidden;box-shadow:0 16px 34px rgba(10,80,200,.38),0 4px 10px rgba(0,0,0,.16);background:#0a6fe0;margin-bottom:18px}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 @keyframes pulse{50%{transform:scale(1.18);opacity:.8}}
 .spark .ic{fill:#ffcc00;stroke:none}
 .steps{display:flex;gap:6px;margin:14px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--fill)}.steps i.on{background:var(--green)}
@@ -163,13 +167,15 @@ const P = {
 const ic = (n, style = "") => `<svg class="ic" viewBox="0 0 24 24" style="${style}"><path d="${P[n] || P.gift}"/></svg>`;
 const LOOK = {stars: ["star", "#ffb300,#ff7a00"], premium: ["gem", "#5e5ce6,#bf5af2"], roblox: ["coin", "#48484a,#1c1c1e"],
   pubg: ["aim", "#f7a600,#8a5a00"], number: ["phone", "#34c759,#0a8f4a"], custom: ["gift", "#ff375f,#ff9f0a"]};
-// Kategoriya belgisi; roblox.png / pubg.png yuklangan bo'lsa o'sha rasm ustiga chiqadi
-const appIcon = (kind, cls = "") => { const [i, g] = LOOK[kind] || LOOK.custom;
-  return `<span class="app-ic ${cls}" style="background:linear-gradient(145deg,${g})">${ic(i)}${kind === "roblox" || kind === "pubg" ? `<img src="/logo/${kind}.png" alt="" onerror="this.remove()">` : ""}</span>` };
+// Kategoriya va mahsulot rasmlari. Rasm yuklanmasa ostidagi oddiy ikon ko'rinib qoladi
+const PIC = {stars: "stars.gif", premium: "premium.gif", roblox: "roblox.png", pubg: "pubg.png"};
+const ITEM = {roblox: "robux.png", pubg: "uc.jpg"};
+const appIcon = (kind, cls = "", file = PIC[kind]) => { const [i, g] = LOOK[kind] || LOOK.custom;
+  const clear = /gif$|robux/.test(file || "");  // shaffof rasmga rangli fon kerak emas
+  return `<span class="app-ic ${cls} ${clear ? "clear" : ""}" style="background:linear-gradient(145deg,${g})">${ic(i)}${file ? `<img src="/img/${file}" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">` : ""}</span>` };
+const itemIcon = (kind, cls = "") => appIcon(kind, cls, ITEM[kind] || PIC[kind]);
 const bigIcon = (n, color, cls = "big") => `<span class="app-ic ${cls}" style="background:${color}">${ic(n)}</span>`;
-const orb = (kind) => kind === "stars"
-  ? `<div class="orb" style="--glow:#ffb300"><svg viewBox="0 0 24 24"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe259"/><stop offset=".5" stop-color="#ffb300"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs><path d="${P.star}" fill="url(#gs)" stroke="url(#gs)" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`
-  : `<div class="orb" style="--glow:#af52de"><svg viewBox="0 0 24 24"><defs><linearGradient id="gp" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0a84ff"/><stop offset=".5" stop-color="#af52de"/><stop offset="1" stop-color="#ff375f"/></linearGradient></defs><path d="${P.star}" fill="url(#gp)" stroke="url(#gp)" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
+const orb = kind => `<div class="orb" data-kind="${kind}" style="--glow:${kind === "stars" ? "#ffb300" : "#af52de"}"><img src="/img/${kind}.gif" alt=""></div>`;
 const copyBtn = t => `<button class="copy" aria-label="Nusxalash" onclick="copy('${esc(t)}')">${ic("copy")}</button>`;
 const flag = (cc, cls = "") => `<img class="flag ${cls}" src="https://flagcdn.com/w160/${encodeURIComponent(cc)}.png" alt="${esc(cc.toUpperCase())}">`;
 
@@ -312,18 +318,20 @@ async function confirmTg(btn, kind) {
 }
 function listPage(c) {
   const list = prods(c.id);
-  const head = `<div class="stage">${appIcon(c.kind, "big")}<h1>${esc(c.title)}</h1></div>`;
+  const head = c.kind === "number"
+    ? `<div class="banner"><img src="/img/phone.jpg" alt="" onerror="this.parentNode.remove()"></div><h1>${esc(c.title)}</h1>`
+    : `<div class="stage">${appIcon(c.kind, "big")}<h1>${esc(c.title)}</h1></div>`;
   if (c.kind === "number") return head + `<h2>Davlatni tanlang</h2><div class="card">${list.map(p => `<button class="row" onclick="order(${p.id})">
     ${flag(p.value)}<span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span><span class="chev">›</span></button>`).join("")}</div>`;
   if (!list.length) return head + '<p class="center" style="color:var(--sub)">Hozircha mahsulot yo\'q</p>';
   return head + `<div class="grid">${list.map((p, i) => `<button class="tile" style="animation-delay:${Math.min(i, 12) * 35}ms" onclick="order(${p.id})">
-    ${appIcon(c.kind)}<b>${esc(p.title)}</b><small style="color:var(--blue);font-weight:700;font-size:14px">${money(p.price)}</small></button>`).join("")}</div>`;
+    ${itemIcon(c.kind)}<b>${esc(p.title)}</b><small style="color:var(--blue);font-weight:700;font-size:14px">${money(p.price)}</small></button>`).join("")}</div>`;
 }
 function order(id) {
   const p = S.products.find(x => x.id === id), c = cat(p.category_id);
   haptic("tap");
   const inp = (i, ph, extra = "") => `<div class="field"><input id="${i}" placeholder="${ph}" autocapitalize="off" autocomplete="off" ${extra}></div>`;
-  let top = `<div class="center">${appIcon(c.kind, "big")}</div>`, fields = "", note = "";
+  let top = `<div class="center">${itemIcon(c.kind, "big")}</div>`, fields = "", note = "";
   if (c.kind === "roblox") {
     fields = inp("f_login", "Roblox login (username)") + `<div class="field"><input id="f_password" type="password" placeholder="Roblox parol" autocomplete="off">
       <button class="mini" onclick="const i=$('#f_password');i.type=i.type==='password'?'text':'password'">${ic("eye")}</button></div>` +
@@ -592,6 +600,28 @@ function render() {
 // Raqamlar bo'limiga kirishdan oldin ogohlantirish
 const goRaw = go;
 go = (t, p = null) => (p && cat(p)?.kind === "number") ? numberWarning(p) : goRaw(t, p);
+
+/* ---------- yulduz bir aylanganda atrofga sochiladi ---------- */
+const TURN = 1515;  // GIF'dagi bitta to'liq aylanish, ms
+function burst() {
+  const all = document.querySelectorAll(".orb"), el = all[all.length - 1];  // oynadagisi ustun
+  if (!el || document.hidden || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const r = el.getBoundingClientRect();
+  if (r.bottom < 0) return;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("img");
+    s.src = `/img/${el.dataset.kind}_s.png`; s.className = "burst"; s.style.left = x + "px"; s.style.top = y + "px";
+    document.body.append(s);
+    const a = (i / 18) * 2 * Math.PI + Math.random() * .35, d = 90 + Math.random() * 170, k = .5 + Math.random() * .8;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d, spin = Math.random() * 540 - 270;
+    s.animate([{transform: "translate(0,0) scale(.2)", opacity: 1},
+      {transform: `translate(${dx * .8}px,${dy * .8}px) scale(${k}) rotate(${spin * .6}deg)`, opacity: 1, offset: .55},
+      {transform: `translate(${dx}px,${dy + 40}px) scale(${k * .4}) rotate(${spin}deg)`, opacity: 0}],
+      {duration: 1200, easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards"}).onfinish = () => s.remove();
+  }
+}
+setInterval(burst, TURN);
 
 /* ---------- qor ---------- */
 (() => {
