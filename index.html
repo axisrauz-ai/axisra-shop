@@ -134,6 +134,40 @@ box-shadow:0 10px 40px rgba(0,0,0,.28);transform:translateY(-180%);transition:.4
 .spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--blue);animation:rot .8s linear infinite;margin:40vh auto 0}
 @keyframes rot{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}#snow{display:none}}
+/* rasmli bo'lim kartalari */
+.tile.pic{padding:0 0 12px}.tile.pic.wide{grid-column:1/-1}
+.tile .shot{display:block;width:100%;aspect-ratio:4/3;border-radius:22px 22px 14px 14px;overflow:hidden;background:var(--fill)}
+.tile.wide .shot{aspect-ratio:2.15/1}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot.contain{background:#fff}.shot.contain img{object-fit:contain;padding:6px}
+/* karusel */
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px;box-shadow:0 14px 32px rgba(10,40,110,.3)}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1.19/1;position:relative;overflow:hidden;background:#0b2a5b}
+.slide>img{width:100%;height:100%;object-fit:cover;display:block}
+.dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--sub);opacity:.4;transition:.3s}.dots i.on{width:20px;opacity:1;background:var(--blue)}
+/* yangi yil sahnasi */
+.ny{position:absolute;inset:0;background:radial-gradient(circle at 72% 30%,#2b6fd0,#123a7a 45%,#081c42);color:#fff;container-type:inline-size}
+.ny h4{position:absolute;top:4%;left:0;right:0;text-align:center;font:800 8.6cqw/1 "Georgia",serif;font-style:italic;color:#fff;text-shadow:0 3px 0 #c8102e,0 6px 14px rgba(0,0,0,.45);z-index:3}
+.ny .tree{position:absolute;left:1%;bottom:5%;width:62%;height:82%}
+.ball{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;transform-origin:50% -60%;animation:swing 3.2s ease-in-out infinite;box-shadow:0 5px 10px rgba(0,0,0,.4)}
+.ball::before{content:"";position:absolute;left:49%;bottom:100%;width:1px;height:38%;background:#ffe9a8}
+.ball::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85),rgba(255,255,255,0) 30%);box-shadow:inset -4px -6px 12px rgba(0,0,0,.35),inset 0 0 0 2px #ffd76a}
+.ball img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.ball.big{width:19%;animation-duration:4s}.ball.big::before{display:none}
+@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.year{position:absolute;right:2%;bottom:9%;width:48%;overflow:visible;z-index:3;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+.mound{position:absolute;left:-10%;right:-10%;bottom:-13%;height:28%;border-radius:50%;background:linear-gradient(#fff,#bfd8ff);z-index:2}
+.flake{position:absolute;top:-6%;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite;z-index:4}
+@keyframes fall{to{top:106%;transform:translateX(18px)}}
+.rate{display:inline-flex;align-items:center;gap:6px;background:rgba(52,199,89,.16);color:var(--green);border-radius:99px;padding:7px 13px;font-weight:700;font-size:14px}
+.helplink{color:var(--orange);font-size:13px;font-weight:600;text-decoration:underline;padding:8px 14px}
+.err{color:var(--red);font-size:13px;padding:6px 14px;min-height:28px}
+.btn.off{background:var(--fill);color:var(--sub)}
+.xbtn{float:right;width:32px;height:32px;border-radius:50%;background:var(--fill);font-weight:700}
+.sheet video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.logo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.orb.small{width:84px;height:84px}
 </style>
 </head>
 <body>
@@ -166,9 +200,11 @@ const P = {
 };
 const ic = (n, style = "") => `<svg class="ic" viewBox="0 0 24 24" style="${style}"><path d="${P[n] || P.gift}"/></svg>`;
 const LOOK = {stars: ["star", "#ffb300,#ff7a00"], premium: ["gem", "#5e5ce6,#bf5af2"], roblox: ["coin", "#48484a,#1c1c1e"],
-  pubg: ["aim", "#f7a600,#8a5a00"], number: ["phone", "#34c759,#0a8f4a"], custom: ["gift", "#ff375f,#ff9f0a"]};
+  pubg: ["aim", "#f7a600,#8a5a00"], number: ["phone", "#34c759,#0a8f4a"], custom: ["gift", "#ff375f,#ff9f0a"],
+  capcut: ["play", "#111,#333"], steam: ["aim", "#1b2838,#1a6fa8"]};
 // Kategoriya va mahsulot rasmlari. Rasm yuklanmasa ostidagi oddiy ikon ko'rinib qoladi
-const PIC = {stars: "stars.gif", premium: "premium.gif", roblox: "roblox.png", pubg: "pubg.png"};
+const PIC = {stars: "stars.gif", premium: "premium.gif", roblox: "roblox.png", pubg: "pubg.png",
+  number: "phone1.jpg", capcut: "capcut.png", steam: "steam1.jpg"};
 const ITEM = {roblox: "robux.png", pubg: "uc.jpg"};
 const appIcon = (kind, cls = "", file = PIC[kind]) => { const [i, g] = LOOK[kind] || LOOK.custom;
   const clear = /gif$|robux/.test(file || "");  // shaffof rasmga rangli fon kerak emas
@@ -233,16 +269,65 @@ const cat = id => S.categories.find(c => c.id === id);
 const prods = id => S.products.filter(p => p.category_id === id);
 
 /* ---------- bosh sahifa ---------- */
+const TILE_PIC = {stars: "stars1.jpg", premium: "premium1.jpg", number: "phone1.jpg", steam: "steam1.jpg",
+  roblox: "roblox.png", pubg: "pubg.png", capcut: "capcut.png"};
+const ORDER = ["stars", "premium", "number", "steam", "roblox", "pubg", "capcut"];
+const WIDE = ["stars", "steam", "capcut"];
+let slide = 0;
+function nyScene() {
+  const ball = (x, y, inner, cls = "", d = 0) => `<div class="ball ${cls}" style="left:${x}%;top:${y}%;animation-delay:-${d}s;${inner.startsWith("#") ? `background:${inner}` : ""}">${inner.startsWith("#") ? "" : `<img src="/img/${inner}" alt="" onerror="this.remove()">`}</div>`;
+  const flakes = Array.from({length: 26}, (_, i) => `<i class="flake" style="left:${(i * 37) % 100}%;animation-duration:${3 + i % 5}s;animation-delay:-${(i % 13) * .7}s;transform:scale(${.5 + (i % 4) / 4})"></i>`).join("");
+  return `<div class="ny"><h4>Yangi Yil bilan!</h4>
+  <svg class="tree" viewBox="0 0 200 240" preserveAspectRatio="none"><path d="M88 205h24v30H88z" fill="#6b4323"/>
+    <path d="M100 30 150 100H125L172 160H140L196 215H4L60 160H28L75 100H50Z" fill="#12804a"/>
+    <path d="M100 30 150 100H125L172 160H140L196 215" fill="none" stroke="#0c6238" stroke-width="5"/>
+    <path d="M50 100q12-10 22-2t18-2 20 2 18-2 22 4M28 160q14-10 26-2t20-2 24 2 24-2 22 0 28 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <path d="M100 6l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#ffd54a"/></svg>
+  ${ball(27, 31, "roblox.png", "", .4)}${ball(20, 45, "capcut.png", "", 1.7)}${ball(35, 44, "premium_s.png", "", .9)}
+  ${ball(13, 60, "pubg.png", "", 2.3)}${ball(28, 59, "robux.png", "", .2)}${ball(42, 61, "uc.jpg", "", 1.2)}
+  ${ball(20, 73, "phone1.jpg", "", 2.8)}${ball(47, 45, "#e0243f", "", 2)}${ball(6, 74, "#2f7bff", "", 1)}${ball(35, 74, "#f5a524", "", .6)}
+  <div class="mound"></div>
+  <svg class="year" viewBox="0 0 200 80"><defs><clipPath id="snowcap"><path d="M-10-10H210V25q-8 9-16 1t-15 3-16-2-15 5-17-5-16 3-15-2-16 6-16-6-15 3-16-3-17 4-16-3-16 3Z"/></clipPath></defs>
+    <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="68" text-anchor="middle">
+    ${[7, 6, 5, 4, 3, 2, 1].map(i => `<text x="${100 + i * .5}" y="${64 + i}" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#9c6a02">2027</text>`).join("")}
+    <text x="100" y="64" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#ffca28" stroke="#ffe27a" stroke-width="1">2027</text>
+    <text x="100" y="64" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" clip-path="url(#snowcap)">2027</text></g></svg>
+  ${ball(57, 27, "steam1.jpg", "big", 1.5)}${ball(78, 33, "stars.gif", "big", .3)}${flakes}</div>`;
+}
+function slides() {
+  const list = S.ads.map(a => `<div class="slide" ${a.link ? `onclick="openKind('${esc(a.link)}')"` : ""}><img src="/ad/${a.id}" alt="Reklama"></div>`);
+  if (S.settings.ny_banner === "1") list.unshift(`<div class="slide">${nyScene()}</div>`);
+  if (!list.length) return "";
+  if (slide >= list.length) slide = 0;
+  setTimeout(() => { const c = $("#car"); if (c) c.scrollLeft = c.clientWidth * slide });
+  return `<div class="car" id="car" onscroll="onSlide(this)">${list.join("")}</div>
+    <div class="dots">${list.length > 1 ? list.map((_, i) => `<i class="${i === slide ? "on" : ""}"></i>`).join("") : ""}</div>`;
+}
+function onSlide(c) {
+  slide = Math.round(c.scrollLeft / c.clientWidth);
+  document.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", i === slide));
+}
+let touched = 0;
+addEventListener("pointerdown", e => { if (e.target.closest?.(".car")) touched = Date.now() });
+setInterval(() => {  // reklamalar har 5 soniyada suriladi
+  const c = $("#car");
+  if (!c || document.hidden || $(".veil") || Date.now() - touched < 5000 || c.children.length < 2) return;
+  c.scrollTo({left: c.clientWidth * ((slide + 1) % c.children.length), behavior: "smooth"});
+}, 5000);
+function openKind(kind) { const c = S.categories.find(x => x.kind === kind && x.active); if (c) go("home", c.id) }
 function home() {
-  const cats = S.categories.filter(c => c.active);
-  const sub = c => c.kind === "stars" ? `1 Stars = ${money(+S.settings.star_price)}` :
+  const pos = c => { const i = ORDER.indexOf(c.kind); return i < 0 ? 99 : i };
+  const cats = S.categories.filter(c => c.active).sort((a, b) => pos(a) - pos(b));
+  const sub = c => c.kind === "stars" ? `1 Stars = ${money(+S.settings.star_price)}` : c.kind === "steam" ? `1$ = ${money(+S.settings.usd_rate)}` :
     prods(c.id).length ? money(Math.min(...prods(c.id).map(p => p.price))) + " dan" : "Tez orada";
   return `${S.settings.maintenance === "1" ? '<div class="warn" style="margin:0 0 12px">Texnik ishlar ketmoqda. Xaridlar vaqtincha yopiq.</div>' : ""}
-  <div class="hero">${ic("tree", "font-size:46px")}<div><b>Yangi yil bilan!</b><span>Stars, Premium va donatlar bir joyda</span></div></div>
-  <div class="grid">${cats.map((c, i) => `<button class="tile" style="animation-delay:${i * 60}ms" onclick="go('home',${c.id})">
-    ${appIcon(c.kind)}<b>${esc(c.title)}</b><small>${sub(c)}</small></button>`).join("")}</div>
+  ${slides()}
+  <div class="grid">${cats.map((c, i) => `<button class="tile pic ${WIDE.includes(c.kind) ? "wide" : ""}" style="animation-delay:${i * 60}ms" onclick="go('home',${c.id})">
+    <span class="shot ${c.kind === "capcut" ? "contain" : ""}">${TILE_PIC[c.kind] ? `<img src="/img/${TILE_PIC[c.kind]}" alt="" onerror="this.parentNode.innerHTML=appIcon('${c.kind}','big')">` : appIcon(c.kind, "big")}</span>
+    <b>${esc(c.title)}</b><small>${sub(c)}</small></button>`).join("")}</div>
   <h2>Yordam</h2><div class="card"><button class="row" onclick="support()">${bigIcon("chat", "var(--blue)", "sm")}<span class="grow">Admin bilan bog'lanish</span><span class="chev">›</span></button></div>`;
 }
+const banner = file => `<div class="banner"><img src="/img/${file}" alt="" onerror="this.parentNode.remove()"></div>`;
 function support() {
   const u = S.settings.support.replace(/[^A-Za-z0-9_]/g, "");
   TG.openTelegramLink("https://t.me/" + u);
@@ -259,7 +344,7 @@ function starsPage(c) {
   const s = S.settings;
   const sparks = [[8,20,0],[20,70,.7],[78,12,1.1],[88,62,.3],[68,85,1.6],[30,8,1.9]]
     .map(([x, y, d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("");
-  return `<div class="stage">${sparks}${orb("stars")}<h1>${esc(c.title)}</h1></div>
+  return `${banner("stars2.jpg")}<div class="stage">${sparks}${orb("stars").replace('class="orb"', 'class="orb small"')}<h1>${esc(c.title)}</h1></div>
   <div class="field">${ic("star", "color:#ff9500;font-size:24px")}<input id="qty" inputmode="numeric" placeholder="Miqdor (${s.star_min} – ${s.star_max})"
     value="${esc(draft.qty || "")}" oninput="qtyInput(this)"></div>
   <div class="chips">${[50, 100, 250, 500, 1000, 2500, 5000, 10000].filter(n => n >= +s.star_min && n <= +s.star_max)
@@ -279,8 +364,8 @@ function premiumPage(c) {
   const feats = [["x2","2x limitlar"],["up","4 GB fayl yuklash"],["bolt","Tez yuklab olish"],["mic","Ovozni matnga"],["noads","Reklamasiz"],["smile","Emoji status"],["gift","Premium stikerlar"],["heart","Ko'proq reaksiyalar"]];
   const feats2 = [["globe","Chat tarjimasi"],["play","Stories imkoniyatlari"],["badge","Premium belgisi"],["folder","Ko'proq papkalar"],["brush","Ism va profil ranglari"],["users","Video avatar"],["clock","Oxirgi faollik sozlamasi"],["chat","Telegram Business"]];
   const marq = (list, cls = "") => `<div class="marq ${cls}"><div>${[...list, ...list].map(([i, t]) => `<span>${ic(i)}${t}</span>`).join("")}</div></div>`;
-  return `<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("")}
-    ${orb("premium")}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
+  return `${banner("premium2.jpg")}<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("")}
+    ${orb("premium").replace('class="orb"', 'class="orb small"')}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
   ${marq(feats)}${marq(feats2, "rev")}<div style="height:14px"></div>
   ${list.map(p => `<button class="radio ${p.id === premiumId ? "on" : ""}" onclick="premiumId=${p.id};haptic('tap');render()">
     <span class="dot"></span><span style="flex:1"><b>${esc(p.title)}</b> ${p.id === best.id && list.length > 1 ? '<span class="badge hit">ENG FOYDALI</span>' : ""}
@@ -319,7 +404,7 @@ async function confirmTg(btn, kind) {
 function listPage(c) {
   const list = prods(c.id);
   const head = c.kind === "number"
-    ? `<div class="banner"><img src="/img/phone.jpg" alt="" onerror="this.parentNode.remove()"></div><h1>${esc(c.title)}</h1>`
+    ? `${banner("phone.jpg")}<h1>${esc(c.title)}</h1>`
     : `<div class="stage">${appIcon(c.kind, "big")}<h1>${esc(c.title)}</h1></div>`;
   if (c.kind === "number") return head + `<h2>Davlatni tanlang</h2><div class="card">${list.map(p => `<button class="row" onclick="order(${p.id})">
     ${flag(p.value)}<span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span><span class="chev">›</span></button>`).join("")}</div>`;
@@ -374,6 +459,102 @@ Siz tayyor Telegram akkauntiga kirish uchun raqam olasiz. Raqamni Telegram ilova
   <button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
 }
 
+/* ---------- CapCut ---------- */
+let capId = null;
+const marquee = (list, cls = "") => `<div class="marq ${cls}"><div>${[...list, ...list].map(([i, t]) => `<span>${ic(i)}${t}</span>`).join("")}</div></div>`;
+function capcutWarning(id) {
+  sheet(`<div class="center">${appIcon("capcut", "big")}</div><h3>Xarid qilishdan oldin o'qing</h3>
+  <div class="card" style="background:var(--fill)">
+    <div class="row">${ic("phone", "font-size:24px")}<span class="grow">Akkauntga <b>faqat 1 ta qurilmadan</b> kiring.</span></div>
+    <div class="row">${ic("users", "font-size:24px")}<span class="grow">Akkauntni o'rtog'ingiz, dugonangiz yoki boshqa tanishingizga <b>bermang</b>.</span></div>
+    <div class="row">${ic("card", "font-size:24px")}<span class="grow">Boshqa qurilma uchun <b>alohida akkaunt</b> sotib oling.</span></div></div>
+  <button class="btn" onclick="closeSheet();page=${id};render();scrollTo(0,0)">Tushundim, davom etish</button>
+  <button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
+}
+const warrantyOf = p => p.value === "1" ? "1 hafta kafolat" : "Kafolat yo'q";
+function capcutPage(c) {
+  const list = prods(c.id);
+  if (!list.some(p => p.id === capId)) capId = list[0]?.id;
+  const a = [["play","4K eksport"],["noads","Suv belgisisiz"],["chat","Avto subtitr"],["brush","Premium effektlar"],["bolt","AI vositalari"],["users","Fonni olib tashlash"]];
+  const b = [["gift","Premium shablonlar"],["star","Premium filtrlar"],["refresh","Premium o'tishlar"],["badge","Premium shriftlar"],["mic","Ovoz effektlari"],["up","Bulutli xotira"]];
+  return `<div class="stage">${appIcon("capcut", "big")}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Montaj uchun barcha Pro imkoniyatlar</p></div>
+  ${marquee(a)}${marquee(b, "rev")}<div style="height:16px"></div>
+  ${list.map(p => `<button class="radio ${p.id === capId ? "on" : ""}" onclick="capId=${p.id};haptic('tap');render()"><span class="dot"></span>
+    <span style="flex:1"><b>CapCut Pro ${esc(p.title)}</b><br>${p.id === capId ? `<span class="badge ${p.value === "1" ? "hit" : "wait"}">${warrantyOf(p)}</span>` : `<small style="color:var(--sub)">Batafsil uchun bosing</small>`}</span><b>${money(p.price)}</b></button>`).join("")}
+  <div class="warn">Iltimos, faqat <b>1 ta qurilmadan</b> kiring!</div>
+  <button class="btn" onclick="confirmCap()">Sotib olish</button>`;
+}
+function confirmCap() {
+  const p = S.products.find(x => x.id === capId);
+  if (!p) return toast("Tarifni tanlang", "error");
+  if (p.price > S.user.balance) return noMoney();
+  sheet(`<div class="center">${appIcon("capcut", "big")}<h3>CapCut Pro ${esc(p.title)}</h3></div>
+    <div class="total"><span>${warrantyOf(p)}</span><b>${money(p.price)}</b></div>
+    <div class="warn">Iltimos, faqat 1 ta qurilmadan kiring!</div>
+    <button class="btn" id="ok">Ha, sotib olaman</button><button class="btn gray" onclick="closeSheet()">Bekor qilish</button>`);
+  $("#ok").onclick = () => purchase($("#ok"), {product_id: p.id, price: p.price});
+}
+function playVideo() {
+  sheet(`<button class="xbtn" onclick="closeSheet()">✕</button><h3>Kirish qo'llanmasi</h3>
+    <video controls playsinline autoplay preload="metadata" src="/img/capcutvideo.mp4" onerror="this.outerHTML='<p class=center>Video hali yuklanmagan. Adminga yozing.</p>'"></video>
+    <button class="btn gray" onclick="support()">Admin bilan bog'lanish</button>`);
+}
+
+/* ---------- Steam ---------- */
+const STEAM_RE = /^[A-Za-z0-9_]{3,64}$/;
+const cents = () => Math.round((parseFloat(draft.usd) || 0) * 100);
+const steamPrice = () => Math.floor((cents() * +S.settings.usd_rate + 50) / 100);
+function steamPage(c) {
+  const s = S.settings;
+  setTimeout(steamCheck);
+  return `${banner("steam1.jpg")}<h1>${esc(c.title)}</h1><span class="rate">${ic("money")} Kurs: 1$ = ${money(+s.usd_rate)}</span>
+  <h2>Summa (${s.steam_min}$ – ${s.steam_max}$)</h2>
+  <div class="field"><input id="usd" inputmode="decimal" placeholder="Dollarda" value="${esc(draft.usd || "")}" oninput="fromUsd(this)"><b style="padding-right:10px">$</b></div>
+  <div class="field"><input id="uzs" inputmode="numeric" placeholder="So'mda" value="${draft.usd ? num(steamPrice()) : ""}" oninput="fromUzs(this)"><b style="padding-right:10px">so'm</b></div>
+  <div class="err" id="amerr"></div>
+  <h2 style="margin-top:6px">Steam login</h2>
+  <div class="field"><input id="slogin" placeholder="Login (email emas!)" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(draft.slogin || "")}" oninput="draft.slogin=this.value.trim();steamCheck()"></div>
+  <div class="warn" style="margin-top:8px">Diqqat: <b>email emas, login</b> yozing. Noto'g'ri loginga tushgan pulni qaytarib bo'lmaydi.</div>
+  <button class="helplink" onclick="loginHelp()">Login bilmayman</button><div class="err" id="lgerr"></div>
+  <div class="total"><span>Yechiladi</span><b id="ssum">0 so'm</b></div>
+  <button class="btn off" id="sbtn" onclick="confirmSteam()" disabled>To'ldirish</button>`;
+}
+function fromUsd(el) {
+  el.value = el.value.replace(",", ".").replace(/[^\d.]/g, "").replace(/^(\d{0,6})(\.\d{0,2})?.*$/, "$1$2");
+  draft.usd = el.value; $("#uzs").value = el.value ? num(steamPrice()) : ""; steamCheck();
+}
+function fromUzs(el) {
+  const v = +el.value.replace(/\D/g, "").slice(0, 10);
+  el.value = v ? num(v) : "";
+  draft.usd = v ? String(Math.round(v / +S.settings.usd_rate * 100) / 100) : ""; $("#usd").value = draft.usd; steamCheck();
+}
+function steamCheck() {
+  if (!$("#sbtn")) return;
+  const s = S.settings, c = cents(), login = draft.slogin || "";
+  const amountOk = c >= s.steam_min * 100 && c <= s.steam_max * 100, loginOk = STEAM_RE.test(login);
+  $("#amerr").textContent = c && !amountOk ? `Summa ${s.steam_min}$ dan ${s.steam_max}$ gacha bo'lsin` : "";
+  $("#lgerr").textContent = !login || loginOk ? "" : login.includes("@") ? "Bu email. Steam loginini yozing" : "Login 3 ta belgidan uzun, lotin harf, raqam yoki _ bo'lsin";
+  $("#ssum").textContent = money(amountOk ? steamPrice() : 0);
+  const b = $("#sbtn"); b.disabled = !(amountOk && loginOk); b.classList.toggle("off", b.disabled);
+}
+function loginHelp() {
+  sheet(`<button class="xbtn" onclick="closeSheet()">✕</button><h3>Steam login qayerda?</h3>
+    <p>1. Steam ilovasida <b>Menu → Account</b> (yoki brauzerda store.steampowered.com ga kirib profilni bosing) → <b>Account details</b>.</p><br>
+    <p>2. Tepada <b>“&lt;login&gt;’s Account”</b> yozuvi chiqadi — o'sha &lt;login&gt; sizning loginingiz.</p>`);
+}
+function confirmSteam() {
+  const price = steamPrice(), login = draft.slogin, usd = cents() / 100;
+  if (price > S.user.balance) return noMoney();
+  sheet(`<h3>Login to'g'rimi?</h3><div class="card" style="background:var(--fill)">
+    <div class="row"><span class="grow">Steam login</span><b>${esc(login)}</b></div><div class="row"><span class="grow">Summa</span><b>${usd}$</b></div>
+    <div class="row"><span class="grow">Yechiladi</span><b>${money(price)}</b></div></div>
+    <button class="btn" id="ok">Ha, to'ldirish</button><button class="btn gray" onclick="closeSheet()">O'zgartirish</button>`);
+  $("#ok").onclick = () => purchase($("#ok"), {kind: "steam", usd, login, price});
+}
+const sendReview = (btn, id) => guard(btn, async () => {
+  await api("review", {id, text: $("#rv").value}); await load(); toast("Xulosangiz uchun rahmat"); openOrder(id);
+});
+
 /* ---------- buyurtmalar ---------- */
 const STATUS = {processing: ["Yuborilmoqda", "wait"], manual: ["Jarayonda", "wait"], wait_number: ["Raqam kutilmoqda", "wait"],
   number_sent: ["Raqam berildi", "wait"], code_requested: ["Kod kutilmoqda", "wait"], done: ["Bajarildi", "done"], cancelled: ["Bekor qilindi", "cancelled"]};
@@ -390,12 +571,13 @@ function orderHtml(o) {
   const step = {processing: 1, manual: 1, wait_number: 1, number_sent: 2, code_requested: 2, done: 4, cancelled: 0}[o.status];
   const secret = (label, v) => `<div class="secret"><div><small>${label}</small><b>${esc(v)}</b></div>${copyBtn(v)}</div>`;
   const text = {
-    processing: "Yuborilmoqda. Bir necha daqiqa kuting.", manual: "Admin buyurtmangizni bajaryapti.",
+    processing: "Yuborilmoqda. Bir necha daqiqa kuting.", manual: o.kind === "capcut" ? "Admin login va parol tayyorlayapti. Shu oynada ko'rinadi." : "Admin buyurtmangizni bajaryapti.",
     wait_number: "Admin raqam tayyorlayapti. Shu oynada ko'rinadi.",
     number_sent: "Raqamni norasmiy Telegram ilovasiga kiriting, keyin «Kodni olish» ni bosing.",
     code_requested: "Admin kodni yuboryapti. Oynani yopmasangiz shu yerda chiqadi.",
     done: n ? "Kodni darhol kiriting." : o.kind === "roblox" ? "Robux hisobingizga tushdi. Xavfsizlik uchun parolingizni almashtiring." :
-      o.kind === "pubg" ? "UC hisobingizga tushdi." : o.kind === "stars" ? "Stars yuborildi." : o.kind === "premium" ? "Premium yoqildi." : "Buyurtmangiz bajarildi.",
+      o.kind === "pubg" ? "UC hisobingizga tushdi." : o.kind === "stars" ? "Stars yuborildi." : o.kind === "premium" ? "Premium yoqildi." : o.kind === "steam" ? "Steam balansingiz to'ldirildi." :
+      o.kind === "capcut" ? "Akkauntingiz tayyor. Faqat 1 ta qurilmadan kiring!" : "Buyurtmangiz bajarildi.",
     cancelled: `Buyurtma bekor qilindi. ${money(o.price)} balansingizga qaytdi.`}[o.status];
   return `<div class="center">${o.status === "done" ? bigIcon("check", "var(--green)") : o.status === "cancelled" ? bigIcon("warn", "var(--red)") : appIcon(o.kind, "big")}
     <h3>${esc(o.title)}</h3>${badge(o.status)}</div>
@@ -404,6 +586,10 @@ function orderHtml(o) {
     ${o.target ? `<p class="center" style="color:var(--sub)">Kimga: @${esc(o.target)}</p>` : ""}
     ${o.number ? secret("Telegram raqam", o.number) : ""}${o.code ? secret("Kod" + (o.code.includes(",") ? " va 2FA parol" : ""), o.code) : ""}
     ${o.status === "number_sent" ? `<button class="btn" id="getcode" onclick="askCode(this,${o.id})">Kodni olish</button>` : ""}
+    ${o.acc_login ? secret("CapCut login", o.acc_login) + secret("CapCut parol", o.acc_pass) : ""}
+    ${o.kind === "capcut" && o.status !== "cancelled" ? `<p class="center" style="color:var(--sub);margin-top:8px">Kafolat: ${esc(o.warranty)}</p><button class="btn" onclick="playVideo()">Kirish uchun video qo'llanma</button>` : ""}
+    ${o.status !== "done" ? "" : o.review ? `<p class="center" style="margin-top:10px;color:var(--sub)">Xulosangiz: ${esc(o.review)}</p>` :
+      `<div class="field" style="margin-top:12px"><input id="rv" maxlength="200" placeholder="Xulosa yozing (ixtiyoriy)"><button class="mini" onclick="sendReview(this,${o.id})">Yuborish</button></div>`}
     <button class="btn gray" onclick="closeSheet()">Yopish</button>`;
 }
 function openOrder(id) {
@@ -414,7 +600,7 @@ function openOrder(id) {
 const askCode = (btn, id) => guard(btn, async () => { await api("order/code", {id}); toast("So'rov adminga yuborildi"); await refresh() });
 
 // Admin javobini kutayotgan paytda ilova o'zi yangilanib turadi
-const snapshot = () => JSON.stringify([S.user.balance, S.orders.map(o => [o.id, o.status, o.number, o.code]), S.topup]);
+const snapshot = () => JSON.stringify([S.user.balance, S.orders.map(o => [o.id, o.status, o.number, o.code, o.acc_login]), S.topup]);
 let refreshing = false;
 async function refresh() {
   if (refreshing || !S) return;
@@ -429,7 +615,7 @@ async function refresh() {
     if (!typing && (tab === "orders" || tab === "wallet")) render();
     else { const b = $(".bal"); if (b) b.firstChild.textContent = money(S.user.balance) }
     const o = viewing && S.orders.find(x => x.id === viewing);
-    if (o && $(".veil .sheet")) $(".veil .sheet").innerHTML = `<div class="grab"></div>` + orderHtml(o);
+    if (o && $(".veil .sheet") && document.activeElement?.id !== "rv") $(".veil .sheet").innerHTML = `<div class="grab"></div>` + orderHtml(o);
   } catch (e) {} finally { refreshing = false }
 }
 setInterval(() => { if (!document.hidden) refresh() }, 4000);
@@ -479,7 +665,7 @@ async function copy(t) {
 
 /* ---------- admin ---------- */
 let A = {};
-const ATABS = {stats: ["chart","Hisobot"], orders: ["list","Buyurtma"], users: ["users","Userlar"], goods: ["box","Mahsulot"], cast: ["send","Xabar"], set: ["gear","Sozlama"]};
+const ATABS = {stats: ["chart","Hisobot"], orders: ["list","Buyurtma"], users: ["users","Userlar"], goods: ["box","Mahsulot"], cast: ["send","Xabar"], ads: ["play","Reklama"], set: ["gear","Sozlama"]};
 function admin() {
   setTimeout(adminLoad);
   return `<h1>Admin panel</h1><div class="chips">${Object.entries(ATABS).map(([k, v]) => `<button class="${k === adminTab ? "on" : ""}" onclick="adminTab='${k}';render()">${ic(v[0])} ${v[1]}</button>`).join("")}</div><div id="abody"></div>`;
@@ -509,22 +695,32 @@ async function adminLoad() {
     } else if (t === "goods") {
       if (box()) box().innerHTML = S.categories.map(c => `<h2>${esc(c.title)} ${c.active ? "" : "(yashirilgan)"}</h2><div class="card">
         <button class="row" onclick="editCat(${c.id})">${ic("brush")}<span class="grow">Kategoriyani o'zgartirish</span><span class="chev">›</span></button>
-        ${c.kind === "stars" ? `<div class="row"><span class="grow">Narx "Sozlama" bo'limida</span></div>` :
+        ${["stars", "steam"].includes(c.kind) ? `<div class="row"><span class="grow">Narx "Sozlama" bo'limida</span></div>` :
           prods(c.id).map(p => `<button class="row" onclick="editProd(${c.id},${p.id})"><span class="grow">${esc(p.title)}</span><span class="price">${money(p.price)}</span></button>`).join("") +
           `<button class="row" style="color:var(--blue)" onclick="editProd(${c.id})">+ Mahsulot qo'shish</button>`}</div>`).join("")
         + `<button class="btn" onclick="editCat()">+ Kategoriya qo'shish</button>`;
+    } else if (t === "ads") {
+      const d = await api("admin/ads");
+      const L = {"": "Hech qayerga", stars: "Stars", premium: "Premium", number: "Raqam", steam: "Steam", roblox: "Roblox", pubg: "PUBG", capcut: "CapCut"};
+      if (box()) box().innerHTML = d.ads.map(a => `<div class="card" style="margin-bottom:12px"><img src="/ad/${a.id}" style="width:100%;display:block" alt="">
+        <div class="row"><span class="grow">Bosilganda: ${L[a.link] || "—"}</span><button class="mini" style="color:var(--red)" onclick="act(this,'ad_delete',{id:${a.id}},'Reklama olib tashlansinmi?')">O'chirish</button></div></div>`).join("")
+        + `<h2>Yangi reklama (1.19:1, masalan 1074×900)</h2><div class="field"><input type="file" id="adfile" accept="image/*"></div>
+        <div class="field"><select id="adlink">${Object.entries(L).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+        <button class="btn" onclick="uploadAd(this)">Reklama joylash</button>`;
     } else if (t === "cast") {
       if (box()) box().innerHTML = `<div class="field"><textarea id="msg" rows="6" placeholder="Hamma userlarga boradigan xabar"></textarea></div>
         <button class="btn" onclick="act(this,'broadcast',{text:$('#msg').value},'Hammaga yuborilsinmi?','Yuborish boshlandi')">Yuborish</button>`;
     } else {
       const d = await api("admin/settings_get");
       const L = {card_number: "Karta raqami", card_holder: "Karta egasi", star_price: "1 Stars narxi", star_min: "Min Stars", star_max: "Max Stars",
-        topup_min: "Min to'ldirish", topup_max: "Max to'ldirish", support: "Admin username (@siz)", auto_fragment: "Fragment avto", maintenance: "Texnik ishlar"};
-      if (box()) box().innerHTML = Object.entries(L).map(([k, v]) => `<h2>${v}</h2><div class="field">${["auto_fragment", "maintenance"].includes(k)
+        topup_min: "Min to'ldirish", topup_max: "Max to'ldirish", support: "Admin username (@siz)", auto_fragment: "Fragment avto", maintenance: "Texnik ishlar",
+        usd_rate: "1$ kursi (so'm)", steam_min: "Steam min ($)", steam_max: "Steam max ($)", review_chat: "Otziv guruhi (@username yoki -100…)", ny_banner: "Yangi yil sahnasi"};
+      if (box()) box().innerHTML = Object.entries(L).map(([k, v]) => `<h2>${v}</h2><div class="field">${["auto_fragment", "maintenance", "ny_banner"].includes(k)
           ? `<select data-k="${k}"><option value="1" ${d.settings[k] === "1" ? "selected" : ""}>Yoqilgan</option><option value="0" ${d.settings[k] === "0" ? "selected" : ""}>O'chirilgan</option></select>`
           : `<input data-k="${k}" value="${esc(d.settings[k])}">`}</div>`).join("")
         + `<button class="btn" onclick="saveSettings(this)">Saqlash</button>
         <div class="warn">Fragment: ${d.fragment ? "sozlangan" : "sozlanmagan — Stars/Premium adminga qo'lda keladi"}</div>
+        <button class="btn gray" onclick="act(this,'review_test',{},null,'Guruhga sinov xabari yuborildi')">Otziv guruhini sinash</button>
         <button class="btn gray" onclick="showWallet(this)">Hamyon balansini ko'rish</button>`;
     }
   } catch (e) { toast(e.message, "error") }
@@ -538,7 +734,7 @@ const act = (btn, name, body, question, done = "Bajarildi") => {
 function adminOrder(id) {
   const o = A.orders.find(x => x.id === id);
   if (["done", "cancelled", "processing"].includes(o.status)) return;
-  const manual = o.status === "manual";
+  const manual = o.status === "manual" && o.kind !== "capcut";
   sheet(`<h3>#${id} ${esc(o.title)}</h3>
     <button class="btn gray" onclick="act(this,'order_action',{id:${id},do:'resend'},null,'Botga yuborildi')">Ma'lumotlarni botga yuborish</button>
     ${manual ? `<button class="btn green" onclick="act(this,'order_action',{id:${id},do:'done'},'Yuborilganini tasdiqlaysizmi?')">Tasdiqlash</button>` : ""}
@@ -576,12 +772,18 @@ function editCat(id) {
 }
 function editProd(cid, id) {
   const c = cat(cid), p = id ? S.products.find(x => x.id === id) : null;
-  const hint = {premium: "Necha oy: 3, 6 yoki 12", number: "Davlat kodi: uz, us, tr…", roblox: "Robux soni", pubg: "UC soni"}[c.kind] || "Qiymat (ixtiyoriy)";
+  const hint = {capcut: "Necha oy: 1, 6, 12", premium: "Necha oy: 3, 6 yoki 12", number: "Davlat kodi: uz, us, tr…", roblox: "Robux soni", pubg: "UC soni"}[c.kind] || "Qiymat (ixtiyoriy)";
   sheet(`<h3>${p ? "Mahsulot" : "Yangi mahsulot"}</h3>${fl("p_title", "Nomi", p?.title)}${fl("p_price", "Narxi (so'm)", p?.price)}${fl("p_value", hint, p?.value)}
     <button class="btn" id="ok">Saqlash</button>${p ? `<button class="btn red" onclick="act(this,'product_delete',{id:${id}},'O\\'chirilsinmi?')">O'chirish</button>` : ""}`);
   $("#ok").onclick = e => act(e.target, "product_save", {id, category_id: cid, title: $("#p_title").value,
     price: $("#p_price").value.replace(/\D/g, ""), value: $("#p_value").value});
 }
+const uploadAd = btn => guard(btn, async () => {
+  const f = $("#adfile").files[0];
+  if (!f) throw new Error("Rasm tanlang");
+  const d = new FormData(); d.append("file", f); d.append("link", $("#adlink").value);
+  await api("admin/ad_upload", d); toast("Reklama joylandi"); await load();
+});
 const saveSettings = btn => act(btn, "settings_save", {settings: Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e => [e.dataset.k, e.value]))}, null, "Saqlandi");
 const showWallet = btn => guard(btn, async () => { const d = await api("admin/wallet"); sheet(`<h3>Hamyon</h3><p style="white-space:pre-line;word-break:break-all">${esc(d.wallet)}</p>`) });
 
@@ -589,17 +791,17 @@ const showWallet = btn => guard(btn, async () => { const d = await api("admin/wa
 function render() {
   const u = S.user, c = page && cat(page);
   let body;
-  if (tab === "home" && c) body = `<button class="back" onclick="goBack()">‹ Orqaga</button>` + (c.kind === "stars" ? starsPage(c) : c.kind === "premium" ? premiumPage(c) : listPage(c));
+  if (tab === "home" && c) body = `<button class="back" onclick="goBack()">‹ Orqaga</button>` + (c.kind === "stars" ? starsPage(c) : c.kind === "premium" ? premiumPage(c) : c.kind === "capcut" ? capcutPage(c) : c.kind === "steam" ? steamPage(c) : listPage(c));
   else body = {home, orders, wallet, admin}[tab]();
   const tabs = [["home", "home", "Do'kon"], ["orders", "list", "Buyurtmalar"], ["wallet", "card", "Balans"], ...(S.admin ? [["admin", "gear", "Admin"]] : [])];
-  $("#app").innerHTML = `<header><div class="ava">${esc((u.name || "?")[0])}</div><div class="who">${esc(u.name)}<small>axisra.uz shop</small></div>
+  $("#app").innerHTML = `<header><div class="ava">${esc((u.name || "?")[0])}</div><img class="logo" src="/img/axisrauzlogo.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"><div class="who">${esc(u.name)}<small>axisra.uz shop</small></div>
     <button class="bal" onclick="go('wallet')">${money(u.balance)}<i>+</i></button></header><main>${body}</main>
     <nav>${tabs.map(([k, i, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><span>${ic(i)}</span>${l}</button>`).join("")}</nav>`;
   syncBack();
 }
 // Raqamlar bo'limiga kirishdan oldin ogohlantirish
 const goRaw = go;
-go = (t, p = null) => (p && cat(p)?.kind === "number") ? numberWarning(p) : goRaw(t, p);
+go = (t, p = null) => (p && cat(p)?.kind === "number") ? numberWarning(p) : (p && cat(p)?.kind === "capcut") ? capcutWarning(p) : goRaw(t, p);
 
 /* ---------- yulduz bir aylanganda atrofga sochiladi ---------- */
 const TURN = 1515;  // GIF'dagi bitta to'liq aylanish, ms
