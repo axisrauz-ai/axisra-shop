@@ -53,11 +53,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 .marq span{display:flex;align-items:center;gap:7px;background:var(--card);border-radius:99px;padding:9px 14px;margin-right:8px;font-size:13px;font-weight:600;white-space:nowrap}
 .marq .ic{font-size:18px;color:#af52de}
 @keyframes marq{to{transform:translateX(-50%)}}
-.orb{width:120px;height:120px;margin:0 auto;position:relative;animation:float 3s ease-in-out infinite}
-.orb::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--glow);filter:blur(26px);opacity:.55;animation:pulse 2.2s ease-in-out infinite}
-.orb img{position:relative;width:100%;height:100%}
 .app-ic.clear.ok{background:none!important;box-shadow:none}.app-ic.clear.ok .ic{display:none}
-.burst{position:fixed;z-index:55;width:22px;height:22px;pointer-events:none;margin:-11px 0 0 -11px}
 .banner{height:190px;border-radius:24px;overflow:hidden;box-shadow:0 16px 34px rgba(10,80,200,.38),0 4px 10px rgba(0,0,0,.16);background:#0a6fe0;margin-bottom:18px}
 .banner img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 @keyframes pulse{50%{transform:scale(1.18);opacity:.8}}
@@ -156,18 +152,18 @@ box-shadow:0 10px 40px rgba(0,0,0,.28);transform:translateY(-180%);transition:.4
 .ball img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
 .ball.big{width:19%;animation-duration:4s}.ball.big::before{display:none}
 @keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
-.year{position:absolute;right:2%;bottom:9%;width:48%;overflow:visible;z-index:3;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+.year{position:absolute;right:2%;bottom:9%;width:42%;overflow:visible;z-index:3;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
 .mound{position:absolute;left:-10%;right:-10%;bottom:-13%;height:28%;border-radius:50%;background:linear-gradient(#fff,#bfd8ff);z-index:2}
 .flake{position:absolute;top:-6%;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite;z-index:4}
 @keyframes fall{to{top:106%;transform:translateX(18px)}}
 .rate{display:inline-flex;align-items:center;gap:6px;background:rgba(52,199,89,.16);color:var(--green);border-radius:99px;padding:7px 13px;font-weight:700;font-size:14px}
 .helplink{color:var(--orange);font-size:13px;font-weight:600;text-decoration:underline;padding:8px 14px}
 .err{color:var(--red);font-size:13px;padding:6px 14px;min-height:28px}
+.err.good{color:var(--green);font-weight:700}.err.busy{color:var(--sub)}
 .btn.off{background:var(--fill);color:var(--sub)}
 .xbtn{float:right;width:32px;height:32px;border-radius:50%;background:var(--fill);font-weight:700}
 .sheet video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 .logo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
-.orb.small{width:84px;height:84px}
 </style>
 </head>
 <body>
@@ -203,7 +199,7 @@ const LOOK = {stars: ["star", "#ffb300,#ff7a00"], premium: ["gem", "#5e5ce6,#bf5
   pubg: ["aim", "#f7a600,#8a5a00"], number: ["phone", "#34c759,#0a8f4a"], custom: ["gift", "#ff375f,#ff9f0a"],
   capcut: ["play", "#111,#333"], steam: ["aim", "#1b2838,#1a6fa8"]};
 // Kategoriya va mahsulot rasmlari. Rasm yuklanmasa ostidagi oddiy ikon ko'rinib qoladi
-const PIC = {stars: "stars.gif", premium: "premium.gif", roblox: "roblox.png", pubg: "pubg.png",
+const PIC = {stars: "stars1.jpg", premium: "premium1.jpg", roblox: "roblox.png", pubg: "pubg.png",
   number: "phone1.jpg", capcut: "capcut.png", steam: "steam1.jpg"};
 const ITEM = {roblox: "robux.png", pubg: "uc.jpg"};
 const appIcon = (kind, cls = "", file = PIC[kind]) => { const [i, g] = LOOK[kind] || LOOK.custom;
@@ -211,7 +207,6 @@ const appIcon = (kind, cls = "", file = PIC[kind]) => { const [i, g] = LOOK[kind
   return `<span class="app-ic ${cls} ${clear ? "clear" : ""}" style="background:linear-gradient(145deg,${g})">${ic(i)}${file ? `<img src="/img/${file}" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">` : ""}</span>` };
 const itemIcon = (kind, cls = "") => appIcon(kind, cls, ITEM[kind] || PIC[kind]);
 const bigIcon = (n, color, cls = "big") => `<span class="app-ic ${cls}" style="background:${color}">${ic(n)}</span>`;
-const orb = kind => `<div class="orb" data-kind="${kind}" style="--glow:${kind === "stars" ? "#ffb300" : "#af52de"}"><img src="/img/${kind}.gif" alt=""></div>`;
 const copyBtn = t => `<button class="copy" aria-label="Nusxalash" onclick="copy('${esc(t)}')">${ic("copy")}</button>`;
 const flag = (cc, cls = "") => `<img class="flag ${cls}" src="https://flagcdn.com/w160/${encodeURIComponent(cc)}.png" alt="${esc(cc.toUpperCase())}">`;
 
@@ -283,16 +278,17 @@ function nyScene() {
     <path d="M100 30 150 100H125L172 160H140L196 215" fill="none" stroke="#0c6238" stroke-width="5"/>
     <path d="M50 100q12-10 22-2t18-2 20 2 18-2 22 4M28 160q14-10 26-2t20-2 24 2 24-2 22 0 28 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
     <path d="M100 6l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#ffd54a"/></svg>
-  ${ball(27, 31, "roblox.png", "", .4)}${ball(20, 45, "capcut.png", "", 1.7)}${ball(35, 44, "premium_s.png", "", .9)}
-  ${ball(13, 60, "pubg.png", "", 2.3)}${ball(28, 59, "robux.png", "", .2)}${ball(42, 61, "uc.jpg", "", 1.2)}
-  ${ball(20, 73, "phone1.jpg", "", 2.8)}${ball(47, 45, "#e0243f", "", 2)}${ball(6, 74, "#2f7bff", "", 1)}${ball(35, 74, "#f5a524", "", .6)}
+  ${ball(25.5, 30, "roblox.png", "", .4)}
+  ${ball(17.5, 44, "capcut.png", "", 1.7)}${ball(33.5, 44, "premium1.jpg", "", .9)}
+  ${ball(13.5, 57.5, "pubg.png", "", 2.3)}${ball(25.5, 57.5, "robux.png", "", .2)}${ball(37.5, 57.5, "uc.jpg", "", 1.2)}
+  ${ball(8, 71, "#2f7bff", "", 1)}${ball(20, 71, "phone1.jpg", "", 2.8)}${ball(32, 71, "#f5a524", "", .6)}${ball(44, 71, "#e0243f", "", 2)}
   <div class="mound"></div>
   <svg class="year" viewBox="0 0 200 80"><defs><clipPath id="snowcap"><path d="M-10-10H210V25q-8 9-16 1t-15 3-16-2-15 5-17-5-16 3-15-2-16 6-16-6-15 3-16-3-17 4-16-3-16 3Z"/></clipPath></defs>
     <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="68" text-anchor="middle">
     ${[7, 6, 5, 4, 3, 2, 1].map(i => `<text x="${100 + i * .5}" y="${64 + i}" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#9c6a02">2027</text>`).join("")}
     <text x="100" y="64" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#ffca28" stroke="#ffe27a" stroke-width="1">2027</text>
     <text x="100" y="64" textLength="184" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" clip-path="url(#snowcap)">2027</text></g></svg>
-  ${ball(57, 27, "steam1.jpg", "big", 1.5)}${ball(78, 33, "stars.gif", "big", .3)}${flakes}</div>`;
+  ${ball(57, 27, "steam1.jpg", "big", 1.5)}${ball(78, 33, "stars1.jpg", "big", .3)}${flakes}</div>`;
 }
 function slides() {
   const list = S.ads.map(a => `<div class="slide" ${a.link ? `onclick="openKind('${esc(a.link)}')"` : ""}><img src="/ad/${a.id}" alt="Reklama"></div>`);
@@ -344,7 +340,7 @@ function starsPage(c) {
   const s = S.settings;
   const sparks = [[8,20,0],[20,70,.7],[78,12,1.1],[88,62,.3],[68,85,1.6],[30,8,1.9]]
     .map(([x, y, d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("");
-  return `${banner("stars2.jpg")}<div class="stage">${sparks}${orb("stars").replace('class="orb"', 'class="orb small"')}<h1>${esc(c.title)}</h1></div>
+  return `${banner("stars2.jpg")}<div class="stage">${sparks}<h1>${esc(c.title)}</h1></div>
   <div class="field">${ic("star", "color:#ff9500;font-size:24px")}<input id="qty" inputmode="numeric" placeholder="Miqdor (${s.star_min} – ${s.star_max})"
     value="${esc(draft.qty || "")}" oninput="qtyInput(this)"></div>
   <div class="chips">${[50, 100, 250, 500, 1000, 2500, 5000, 10000].filter(n => n >= +s.star_min && n <= +s.star_max)
@@ -365,7 +361,7 @@ function premiumPage(c) {
   const feats2 = [["globe","Chat tarjimasi"],["play","Stories imkoniyatlari"],["badge","Premium belgisi"],["folder","Ko'proq papkalar"],["brush","Ism va profil ranglari"],["users","Video avatar"],["clock","Oxirgi faollik sozlamasi"],["chat","Telegram Business"]];
   const marq = (list, cls = "") => `<div class="marq ${cls}"><div>${[...list, ...list].map(([i, t]) => `<span>${ic(i)}${t}</span>`).join("")}</div></div>`;
   return `${banner("premium2.jpg")}<div class="stage">${[[12,25,0],[82,18,.9],[72,75,1.5],[22,72,.5]].map(([x,y,d]) => `<span class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s">${ic("star")}</span>`).join("")}
-    ${orb("premium").replace('class="orb"', 'class="orb small"')}<h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
+    <h1>${esc(c.title)}</h1><p style="color:var(--sub)">Cheksiz imkoniyatlar, sovg'a sifatida yuboriladi</p></div>
   ${marq(feats)}${marq(feats2, "rev")}<div style="height:14px"></div>
   ${list.map(p => `<button class="radio ${p.id === premiumId ? "on" : ""}" onclick="premiumId=${p.id};haptic('tap');render()">
     <span class="dot"></span><span style="flex:1"><b>${esc(p.title)}</b> ${p.id === best.id && list.length > 1 ? '<span class="badge hit">ENG FOYDALI</span>' : ""}
@@ -392,7 +388,7 @@ async function confirmTg(btn, kind) {
     btn.textContent = "Tekshirilmoqda…";
     try {
       const r = await api("check_user", {kind, username, value});
-      sheet(`<div class="center">${orb(kind)}<h3>Tasdiqlaysizmi?</h3></div>
+      sheet(`<div class="center">${appIcon(kind, "big")}<h3>Tasdiqlaysizmi?</h3></div>
       <div class="card" style="background:var(--fill)"><div class="row"><span class="grow">Mahsulot</span><b>${title}</b></div>
       <div class="row"><span class="grow">Kimga</span><b>${r.name ? esc(r.name) + " · " : ""}@${esc(r.username)}</b></div>
       <div class="row"><span class="grow">Narxi</span><b>${money(price)}</b></div></div>
@@ -502,6 +498,17 @@ function playVideo() {
 
 /* ---------- Steam ---------- */
 const STEAM_RE = /^[A-Za-z0-9_]{3,64}$/;
+let steamState = {login: "", state: ""}, steamTimer = 0;  // "", wait, ok, no, down
+function askLogin(login) {
+  steamState = {login, state: "wait"};
+  clearTimeout(steamTimer);
+  steamTimer = setTimeout(async () => {
+    let state = "down", note = "";
+    try { state = (await api("steam_check", {login})).found ? "ok" : "no" } catch (e) { note = e.message }
+    if (steamState.login === login) { steamState = {login, state, note}; steamCheck() }
+  }, 1100);
+}
+function retryLogin() { steamState = {login: "", state: ""}; steamCheck() }
 const cents = () => Math.round((parseFloat(draft.usd) || 0) * 100);
 const steamPrice = () => Math.floor((cents() * +S.settings.usd_rate + 50) / 100);
 function steamPage(c) {
@@ -533,9 +540,17 @@ function steamCheck() {
   const s = S.settings, c = cents(), login = draft.slogin || "";
   const amountOk = c >= s.steam_min * 100 && c <= s.steam_max * 100, loginOk = STEAM_RE.test(login);
   $("#amerr").textContent = c && !amountOk ? `Summa ${s.steam_min}$ dan ${s.steam_max}$ gacha bo'lsin` : "";
-  $("#lgerr").textContent = !login || loginOk ? "" : login.includes("@") ? "Bu email. Steam loginini yozing" : "Login 3 ta belgidan uzun, lotin harf, raqam yoki _ bo'lsin";
+  let st = "ok", msg = !login || loginOk ? "" : login.includes("@") ? "Bu email. Steam loginini yozing" : "Login 3 ta belgidan uzun, lotin harf, raqam yoki _ bo'lsin";
+  if (S.steam_check && loginOk) {
+    if (steamState.login !== login) askLogin(login);
+    st = steamState.state;
+    msg = st === "wait" ? "Login tekshirilmoqda…" : st === "ok" ? "Login topildi" : st === "no" ? "Bunday login topilmadi yoki to'ldirib bo'lmaydi" : steamState.note;
+  }
+  const el = $("#lgerr");
+  el.className = "err " + (st === "ok" && loginOk ? "good" : st === "wait" && loginOk ? "busy" : "");
+  el.innerHTML = esc(msg) + (st === "down" && loginOk ? ' <button class="helplink" onclick="retryLogin()">Qayta tekshirish</button>' : "");
   $("#ssum").textContent = money(amountOk ? steamPrice() : 0);
-  const b = $("#sbtn"); b.disabled = !(amountOk && loginOk); b.classList.toggle("off", b.disabled);
+  const b = $("#sbtn"); b.disabled = !(amountOk && loginOk && st === "ok"); b.classList.toggle("off", b.disabled);
 }
 function loginHelp() {
   sheet(`<button class="xbtn" onclick="closeSheet()">✕</button><h3>Steam login qayerda?</h3>
@@ -803,28 +818,6 @@ function render() {
 const goRaw = go;
 go = (t, p = null) => (p && cat(p)?.kind === "number") ? numberWarning(p) : (p && cat(p)?.kind === "capcut") ? capcutWarning(p) : goRaw(t, p);
 
-/* ---------- yulduz bir aylanganda atrofga sochiladi ---------- */
-const TURN = 1515;  // GIF'dagi bitta to'liq aylanish, ms
-function burst() {
-  const all = document.querySelectorAll(".orb"), el = all[all.length - 1];  // oynadagisi ustun
-  if (!el || document.hidden || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const r = el.getBoundingClientRect();
-  if (r.bottom < 0) return;
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  for (let i = 0; i < 18; i++) {
-    const s = document.createElement("img");
-    s.src = `/img/${el.dataset.kind}_s.png`; s.className = "burst"; s.style.left = x + "px"; s.style.top = y + "px";
-    document.body.append(s);
-    const a = (i / 18) * 2 * Math.PI + Math.random() * .35, d = 90 + Math.random() * 170, k = .5 + Math.random() * .8;
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d, spin = Math.random() * 540 - 270;
-    s.animate([{transform: "translate(0,0) scale(.2)", opacity: 1},
-      {transform: `translate(${dx * .8}px,${dy * .8}px) scale(${k}) rotate(${spin * .6}deg)`, opacity: 1, offset: .55},
-      {transform: `translate(${dx}px,${dy + 40}px) scale(${k * .4}) rotate(${spin}deg)`, opacity: 0}],
-      {duration: 1200, easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards"}).onfinish = () => s.remove();
-  }
-}
-setInterval(burst, TURN);
-
 /* ---------- qor ---------- */
 (() => {
   const cv = $("#snow"), x = cv.getContext("2d");
@@ -859,3 +852,4 @@ load().then(() => { if (wanted && S.orders.some(o => o.id === wanted)) { tab = "
 </script>
 </body>
 </html>
+
