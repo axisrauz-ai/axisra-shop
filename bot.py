@@ -96,7 +96,7 @@ async def order_text(o) -> str:
     lines = [f"🧾 <b>Buyurtma #{o['id']}</b>", f"📦 {esc(o['title'])}", f"💵 {money(o['price'])}", await who(o["user_id"])]
     for key, label in [("target", "🎯 Kimga"), ("login", "🔑 Login"), ("password", "🔒 Parol"),
                        ("player_id", "🎮 PUBG ID"), ("field_value", "📝 Ma'lumot"), ("note", "💬 Izoh"),
-                       ("number", "📱 Raqam"), ("steam_login", "🎮 Steam login"), ("usd", "💲 Summa ($)"),
+                       ("number", "📱 Raqam"), ("steam_login", "🎮 Steam login"), ("checked", "✅ Login tekshiruvi"), ("usd", "💲 Summa ($)"),
                        ("warranty", "🛡 Kafolat")]:
         if d.get(key):
             lines.append(f"{label}: <code>{esc(d[key])}</code>")
