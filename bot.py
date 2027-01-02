@@ -96,7 +96,8 @@ async def order_text(o) -> str:
     lines = [f"🧾 <b>Buyurtma #{o['id']}</b>", f"📦 {esc(o['title'])}", f"💵 {money(o['price'])}", await who(o["user_id"])]
     for key, label in [("target", "🎯 Kimga"), ("login", "🔑 Login"), ("password", "🔒 Parol"),
                        ("player_id", "🎮 PUBG ID"), ("field_value", "📝 Ma'lumot"), ("note", "💬 Izoh"),
-                       ("number", "📱 Raqam")]:
+                       ("number", "📱 Raqam"), ("steam_login", "🎮 Steam login"), ("usd", "💲 Summa ($)"),
+                       ("warranty", "🛡 Kafolat")]:
         if d.get(key):
             lines.append(f"{label}: <code>{esc(d[key])}</code>")
     return "\n".join(lines)
@@ -115,6 +116,8 @@ def order_keyboard(o) -> InlineKeyboardMarkup | None:
         return None
     if st != "manual":
         return None
+    if kind == "capcut":
+        return kb([("🔑 Login va parol yuborish", f"o:acc:{i}")], [cancel])
     if kind in ("stars", "premium"):
         rows = [[("✅ Qo'lda yubordim", f"o:done:{i}")]]
         if fragment_auto.configured():
@@ -174,9 +177,70 @@ async def run_auto(oid: int):
 
 async def finish_message(o):
     await notify(o["user_id"], f"✅ Admin #{o['id']} buyurtmangizni bajardi.", o["id"])
+    background(publish_review(o["id"]))
+
+
+# ---------------- Otziv guruhi ----------------
+
+REVIEW_HEAD = {"stars": "STARS SOTIB OLDI", "premium": "PREMIUM SOTIB OLDI", "roblox": "ROBUX SOTIB OLDI",
+               "pubg": "UC SOTIB OLDI", "number": "TELEGRAM RAQAM SOTIB OLDI", "steam": "STEAM TO'LDIRDI",
+               "capcut": "CAPCUT PRO SOTIB OLDI"}
+review_lock = asyncio.Lock()
+
+
+def review_text(o, no: int) -> str:
+    d = o["data"]
+    product = f"{d['value']} Stars" if o["kind"] == "stars" else o["title"]
+    lines = ["<b>AXISRA.UZ ORDERS</b>", f"✅ <b>{REVIEW_HEAD.get(o['kind'], 'BUYURTMA BAJARILDI')}</b> | #{no}", "",
+             f"👤 Sotib oluvchi: <code>{o['user_id']}</code>"]
+    if o["kind"] in ("stars", "premium"):  # login/ID kabi maxfiy ma'lumotlar guruhga chiqmaydi
+        lines.append(f"🌀 Qabul qiluvchi: @{esc(d['target'])}")
+    lines += [f"⭐ Mahsulot: {esc(product)}", f"💳 To'lov summasi: {o['price']:,} UZS"]
+    if d.get("review"):
+        lines.append(f"📝 Xulosa: {esc(d['review'])}")
+    return "\n".join(lines)
+
+
+async def publish_review(oid: int):
+    """Bajarilgan buyurtmani guruhga chiqaradi yoki chiqqan postga mijoz xulosasini qo'shadi."""
+    async with review_lock:
+        chat = (await db.settings()).get("review_chat", "")
+        o = await db.order(oid)
+        if not chat or not o or o["status"] != "done":
+            return
+        d = o["data"]
+        try:
+            me = await bot.me()
+            button = InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="🛒 Do'konni ochish", url=f"https://t.me/{me.username}?start=shop")]])
+            if d.get("review_msg"):
+                await bot.edit_message_text(review_text(o, d["review_no"]), chat_id=d["review_chat"],
+                                            message_id=d["review_msg"], reply_markup=button)
+                return
+            no = await db.pool.fetchval("SELECT nextval('review_seq')")
+            m = await bot.send_message(chat, review_text(o, no), reply_markup=button)
+            await db.pool.execute("UPDATE orders SET data = data || $2::jsonb WHERE id=$1", oid,
+                                  {"review_no": no, "review_msg": m.message_id, "review_chat": chat})
+        except Exception as e:
+            log.warning("Otziv guruhiga yuborilmadi: %s", e)
+            await say_admins(f"⚠️ Otziv guruhiga post chiqmadi: <code>{esc(str(e)[:300])}</code>\n"
+                             "Bot guruhga admin qilinganini va guruh ID'sini tekshiring.")
+
+
+async def send_account(oid: int, login: str, password: str) -> bool:
+    o = await db.move(oid, ("manual",), "done", {"acc_login": login, "acc_pass": password})
+    if not o:
+        return False
+    await notify(o["user_id"], f"🔑 Admin #{oid} uchun login va parol yubordi.", oid)
+    await scrub(o)
+    background(publish_review(oid))
+    return True
 
 
 async def complete_order(oid: int) -> bool:
+    before = await db.order(oid)
+    if before and before["kind"] == "capcut":  # CapCut faqat login/parol yuborish bilan yopiladi
+        return False
     o = await db.move(oid, ("manual",), "done")
     if not o:
         return False
@@ -297,6 +361,7 @@ async def send_code(oid: int, code: str, password: str | None) -> bool:
         return False
     await notify(o["user_id"], f"🔐 Admin #{o['id']} uchun kodni yubordi.", o["id"])
     await scrub(o)
+    background(publish_review(oid))
     return True
 
 
@@ -346,6 +411,13 @@ async def admin_text(m: Message):
             return await m.answer("Bu buyurtma allaqachon yopilgan.")
         await notify(o["user_id"], f"📱 Admin #{oid} uchun raqam yubordi.", oid)
         await m.answer(f"✅ Raqam mijozga yuborildi (#{oid}).")
+    elif st["step"] == "acc":
+        await set_state(m.from_user.id, {"step": "accpass", "order": oid, "login": value})
+        await m.answer("🔒 Endi shu akkaunt <b>parolini</b> yozing:")
+    elif st["step"] == "accpass":
+        ok = await send_account(oid, st["login"], value)
+        await set_state(m.from_user.id, None)
+        await m.answer("✅ Login va parol mijozga yuborildi." if ok else "Bu buyurtma allaqachon yopilgan.")
     elif st["step"] == "code":
         await set_state(m.from_user.id, {"step": "2fa", "order": oid, "code": value})
         await m.answer("🔒 2FA parol bo'lsa yozing, bo'lmasa tugmani bosing:", reply_markup=kb([("Parol yo'q", f"o:no2fa:{oid}")]))
@@ -404,9 +476,9 @@ async def order_buttons(c: CallbackQuery):
             await c.message.edit_text("✅ Kod mijozga yuborildi." if ok else stale)
         return
     o = await db.order(oid)
-    allowed = {"num": ("wait_number", "number_sent", "code_requested"), "code": ("code_requested",)}
+    allowed = {"num": ("wait_number", "number_sent", "code_requested"), "code": ("code_requested",), "acc": ("manual",)}
     if not o or o["status"] not in allowed.get(act, ()):
         return await c.answer(stale)
     await set_state(admin, {"step": act, "order": oid})
     await c.answer()
-    await say(admin, f"✍️ #{oid} uchun {'raqamni' if act == 'num' else 'Telegram kodini'} yozing.\nBekor qilish: /cancel")
+    await say(admin, f"✍️ #{oid} uchun {dict(num='raqamni', code='Telegram kodini', acc='CapCut loginini')[act]} yozing.\nBekor qilish: /cancel")
