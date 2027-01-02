@@ -408,20 +408,22 @@ async def missing_subs(uid: int, fresh: bool = False) -> list[dict]:
     if uid in ADMINS:
         return []
     channels = await db.pool.fetch("SELECT * FROM channels ORDER BY id")
-    return [{"title": ch["title"], "link": ch["link"], "request": ch["request"]}
+    return [{"id": ch["id"], "title": ch["title"], "link": ch["link"], "request": ch["request"]}
             for ch in channels if not await is_subscribed(ch, uid, fresh)]
 
 
-def sub_keyboard(missing: list[dict]) -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(text=("📝 Zayavka: " if c["request"] else "📢 ") + c["title"][:40], url=c["link"])]
-            for c in missing]
-    rows.append([InlineKeyboardButton(text="✅ Tekshirish", callback_data="sub:check")])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
-SUB_TEXT = ("🔒 <b>Botdan foydalanish uchun avval obuna bo'ling.</b>\n\n"
-            "Pastdagi tugmalar orqali kiring (zayavkali bo'lsa, so'rov yuborish kifoya), "
-            "keyin <b>Tekshirish</b> ni bosing.")
+async def save_photo(chat_id: int, chat=None) -> bytes:
+    """Kanal rasmini bazaga saqlaydi. Rasm bo'lmasa bo'sh qiymat."""
+    data = b""
+    try:
+        chat = chat or await bot.get_chat(chat_id)
+        if chat.photo:
+            data = (await bot.download(chat.photo.small_file_id)).read()
+    except Exception as e:
+        log.info("Kanal rasmini olib bo'lmadi (%s): %s", chat_id, e)
+        return data
+    await db.pool.execute("UPDATE channels SET photo=$2 WHERE chat_id=$1", chat_id, data)
+    return data
 
 
 async def add_channel(ref: str, link: str, request: bool) -> str:
@@ -460,6 +462,7 @@ async def add_channel(ref: str, link: str, request: bool) -> str:
     await db.pool.execute(
         "INSERT INTO channels(chat_id,title,link,request) VALUES($1,$2,$3,$4) "
         "ON CONFLICT(chat_id) DO UPDATE SET title=$2, link=$3, request=$4", chat.id, chat.title or "Kanal", link, request)
+    await save_photo(chat.id, chat)
     member_cache.clear()
     return chat.title or "Kanal"
 
@@ -501,37 +504,6 @@ async def sub_add_button(c: CallbackQuery):
     await c.answer("Qo'shildi ✅")
     if isinstance(c.message, Message):
         await c.message.edit_text(f"✅ <b>{esc(title)}</b> majburiy obunaga qo'shildi.")
-
-
-@router.callback_query(F.data == "sub:check")
-async def sub_check(c: CallbackQuery):
-    missing = await missing_subs(c.from_user.id, fresh=True)
-    if missing:
-        await c.answer("Hali hammasiga obuna bo'lmadingiz ❗️", show_alert=True)
-        if isinstance(c.message, Message):
-            try:
-                await c.message.edit_reply_markup(reply_markup=sub_keyboard(missing))
-            except Exception:
-                pass  # tugmalar o'zgarmagan
-        return
-    await c.answer("Rahmat ✅")
-    u = await db.user(c.from_user.id)
-    if isinstance(c.message, Message):
-        await c.message.delete()
-    await say(c.from_user.id, welcome(c.from_user.first_name, u["balance"] if u else 0), app_button())
-
-
-async def sub_gate(handler, m: Message, data):
-    if m.chat.type == "private" and m.from_user and m.from_user.id not in ADMINS:
-        u = await db.upsert_user(m.from_user.id, m.from_user.username, m.from_user.full_name)
-        if not u["banned"]:
-            missing = await missing_subs(m.from_user.id)
-            if missing:
-                return await m.answer(SUB_TEXT, reply_markup=sub_keyboard(missing))
-    return await handler(m, data)
-
-
-router.message.outer_middleware(sub_gate)
 
 
 def welcome(first_name: str, balance: int) -> str:
