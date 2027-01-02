@@ -279,6 +279,17 @@ async def ad_image(request) -> web.Response:
                         headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
 
+async def chat_photo(request) -> web.Response:
+    r = await db.pool.fetchrow("SELECT chat_id,photo FROM channels WHERE id=$1", int(request.match_info["id"]))
+    if not r:
+        raise web.HTTPNotFound()
+    data = r["photo"] if r["photo"] is not None else await tg.save_photo(r["chat_id"])
+    if not data:
+        raise web.HTTPNotFound()
+    return web.Response(body=data, content_type="image/jpeg",
+                        headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"})
+
+
 async def topup_create(request) -> web.Response:
     body, uid = await request.json(), request["user"]["id"]
     s = await db.settings()
@@ -537,6 +548,7 @@ def make_app() -> web.Application:
     app.router.add_post("/api/admin/ad_upload", ad_upload)
     app.router.add_post("/api/admin/{action}", admin_api)
     app.router.add_get("/ad/{id:\\d+}", ad_image)
+    app.router.add_get("/chat_photo/{id:\\d+}", chat_photo)
     return app
 
 
