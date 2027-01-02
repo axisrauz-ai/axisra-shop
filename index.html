@@ -159,6 +159,10 @@ box-shadow:0 10px 40px rgba(0,0,0,.28);transform:translateY(-180%);transition:.4
 .rate{display:inline-flex;align-items:center;gap:6px;background:rgba(52,199,89,.16);color:var(--green);border-radius:99px;padding:7px 13px;font-weight:700;font-size:14px}
 .helplink{color:var(--orange);font-size:13px;font-weight:600;text-decoration:underline;padding:8px 14px}
 .err{color:var(--red);font-size:13px;padding:6px 14px;min-height:28px}
+.chava{position:relative;width:48px;height:48px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:700;font-size:20px}
+.chava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chname{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.subbtn{flex:none;background:var(--blue);color:#fff;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px}
 .btn.off{background:var(--fill);color:var(--sub)}
 .xbtn{float:right;width:32px;height:32px;border-radius:50%;background:var(--fill);font-weight:700}
 .sheet video{width:100%;max-height:68vh;border-radius:16px;background:#000}
@@ -175,7 +179,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const money = n => num(n) + " so'm";
-const P = {
+const P = {lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2",
   home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", list: "M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6",
   card: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h4",
   gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
@@ -798,10 +802,11 @@ const showWallet = btn => guard(btn, async () => { const d = await api("admin/wa
 
 /* ---------- chizish ---------- */
 function subGate() {
-  $("#app").innerHTML = `<main><div class="center" style="padding-top:36px">${bigIcon("users", "var(--blue)")}<h3>Avval obuna bo'ling</h3>
-    <p style="color:var(--sub)">Do'kondan foydalanish uchun quyidagilarga kiring. Zayavkali bo'lsa, so'rov yuborish kifoya.</p></div>
-    <div class="card" style="margin:16px 0">${S.sub.map((c, i) => `<button class="row" onclick="openSub(${i})">${ic(c.request ? "users" : "send", "font-size:22px")}
-      <span class="grow">${esc(c.title)}</span><b style="color:var(--blue)">${c.request ? "Zayavka" : "Obuna"}</b></button>`).join("")}</div>
+  $("#app").innerHTML = `<main><div class="center" style="padding-top:44px">${bigIcon("lock", "var(--blue)")}
+    <h3>Botdan foydalanish uchun avval obuna bo'ling.</h3></div>
+    <div class="card" style="margin:18px 0">${S.sub.map((c, i) => `<div class="row">
+      <span class="chava">${esc([...c.title][0] || "?")}<img src="/chat_photo/${c.id}" alt="" onerror="this.remove()"></span>
+      <span class="grow chname">${esc(c.title)}</span><button class="subbtn" onclick="openSub(${i})">Obuna bo'lish</button></div>`).join("")}</div>
     <button class="btn" onclick="checkSub(this)">Tekshirish</button></main>`;
 }
 const openSub = i => TG.openTelegramLink(S.sub[i].link);
