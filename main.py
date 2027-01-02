@@ -26,6 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 log = logging.getLogger("web")
 ROOT = Path(__file__).parent
 locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
+STEAM_LOGIN = re.compile(r"^[A-Za-z0-9_]{3,64}$")
 USERNAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
 
 
@@ -84,12 +85,15 @@ async def state(request) -> web.Response:
     prods = await db.pool.fetch("SELECT * FROM products WHERE active ORDER BY sort,id")
     orders = await db.pool.fetch(
         "SELECT id,kind,title,price,status,created, data->>'number' AS number, "
-        "data->>'code' AS code, data->>'target' AS target FROM orders "
+        "data->>'code' AS code, data->>'target' AS target, "
+        "data->>'acc_login' AS acc_login, data->>'acc_pass' AS acc_pass, data->>'review' AS review, "
+        "data->>'warranty' AS warranty FROM orders "
         "WHERE user_id=$1 ORDER BY id DESC LIMIT 30", user["id"])
     topup = await db.pool.fetchrow(
         "SELECT id,pay_amount,status FROM topups WHERE user_id=$1 AND status='waiting' "
         "AND created > now() - interval '30 minutes' ORDER BY id DESC LIMIT 1", user["id"])
-    keys = ["star_price", "star_min", "star_max", "topup_min", "topup_max", "support", "maintenance"]
+    keys = ["star_price", "star_min", "star_max", "topup_min", "topup_max", "support", "maintenance",
+            "usd_rate", "steam_min", "steam_max", "ny_banner"]
     if topup:
         keys += ["card_number", "card_holder"]
     return web.json_response({
@@ -97,6 +101,7 @@ async def state(request) -> web.Response:
         "admin": admin, "settings": {k: s[k] for k in keys},
         "categories": rows(cats), "products": rows(prods), "orders": rows(orders),
         "topup": dict(topup) if topup else None,
+        "ads": rows(await db.pool.fetch("SELECT id,link FROM ads WHERE active ORDER BY id")),
     })
 
 
@@ -155,6 +160,16 @@ async def buy(request) -> web.Response:
             if not lo <= qty <= hi:
                 raise Fail(f"Miqdor {lo} dan {hi} gacha bo'lishi kerak")
             kind, title, price, value = "stars", f"{qty} Telegram Stars", qty * int(s["star_price"]), str(qty)
+        elif body.get("kind") == "steam":
+            if not await db.pool.fetchval("SELECT 1 FROM categories WHERE kind='steam' AND active"):
+                raise Fail("Bu xizmat vaqtincha o'chirilgan")
+            cents = round(float(body["usd"]) * 100)
+            lo, hi = int(s["steam_min"]), int(s["steam_max"])
+            if not lo * 100 <= cents <= hi * 100:
+                raise Fail(f"Summa {lo}$ dan {hi}$ gacha bo'lishi kerak")
+            usd = f"{cents / 100:.2f}".removesuffix(".00")
+            kind, title, value = "steam", f"Steam {usd}$", usd
+            price = (cents * int(s["usd_rate"]) + 50) // 100
         else:
             p = await db.pool.fetchrow(
                 "SELECT p.*, c.kind, c.title AS cat, c.field FROM products p JOIN categories c ON c.id=p.category_id "
@@ -181,6 +196,13 @@ async def buy(request) -> web.Response:
             data["player_id"] = pid
         elif kind == "number":
             status = "wait_number"
+        elif kind == "capcut":
+            data["warranty"] = "1 hafta" if value == "1" else "yo'q"
+        elif kind == "steam":
+            login = text_field(body, "login", "Steam login", 64)
+            if not STEAM_LOGIN.match(login):
+                raise Fail("Email emas, Steam loginini yozing (lotin harf, raqam, _)")
+            data["steam_login"], data["usd"] = login, value
         else:
             data["field_value"] = text_field(body, "field_value", "Ma'lumot", 300)
         o = await db.buy(uid, kind, title, price, data, status)
@@ -195,6 +217,59 @@ async def order_code(request) -> web.Response:
     if not await tg.request_code(int(body["id"]), request["user"]["id"]):
         raise Fail("So'rov allaqachon yuborilgan yoki buyurtma yopilgan")
     return web.json_response({"ok": True})
+
+
+async def review(request) -> web.Response:
+    body, uid = await request.json(), request["user"]["id"]
+    text = " ".join(str(body.get("text", "")).split())
+    if not 2 <= len(text) <= 200:
+        raise Fail("Xulosa 2 dan 200 belgigacha bo'lsin")
+    if re.search(r"https?:|t\.me|www\.|@", text, re.I):
+        raise Fail("Xulosada havola yoki username bo'lmasin")
+    oid = await db.pool.fetchval(
+        "UPDATE orders SET data = data || $3::jsonb WHERE id=$1 AND user_id=$2 AND status='done' "
+        "AND NOT data ? 'review' RETURNING id", int(body["id"]), uid, {"review": text})
+    if not oid:
+        raise Fail("Bu buyurtmaga xulosa yozib bo'lmaydi")
+    tg.background(tg.publish_review(oid))
+    return web.json_response({"ok": True})
+
+
+# ---------------- Reklamalar ----------------
+
+def image_type(b: bytes) -> str | None:
+    if b[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if b[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        return "image/webp"
+
+
+async def ad_upload(request) -> web.Response:
+    form = await request.post()
+    f = form.get("file")
+    content = f.file.read() if isinstance(f, web.FileField) else b""
+    mime = image_type(content)
+    if not mime or len(content) > 3 * 1024 * 1024:
+        raise Fail("JPG, PNG, GIF yoki WEBP rasm tanlang (3 MB gacha)")
+    if await db.pool.fetchval("SELECT count(*) FROM ads") >= 8:
+        raise Fail("Ko'pi bilan 8 ta reklama. Avval eskisini o'chiring")
+    link = str(form.get("link", ""))
+    if link not in ("", "stars", "premium", "number", "steam", "roblox", "pubg", "capcut"):
+        raise Fail("Bo'lim noto'g'ri")
+    await db.pool.execute("INSERT INTO ads(image,mime,link) VALUES($1,$2,$3)", content, mime, link)
+    return web.json_response({"ok": True})
+
+
+async def ad_image(request) -> web.Response:
+    r = await db.pool.fetchrow("SELECT image,mime FROM ads WHERE id=$1", int(request.match_info["id"]))
+    if not r:
+        raise web.HTTPNotFound()
+    return web.Response(body=r["image"], content_type=r["mime"],
+                        headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
 
 async def topup_create(request) -> web.Response:
@@ -304,6 +379,18 @@ async def admin_api(request) -> web.Response:
             raise Fail("Allaqachon ko'rib chiqilgan")
     elif action == "broadcast":
         tg.background(tg.broadcast(text_field(body, "text", "Xabar", 3500)))
+    elif action == "ads":
+        out["ads"] = rows(await q.fetch("SELECT id,link FROM ads ORDER BY id"))
+    elif action == "ad_delete":
+        await q.execute("DELETE FROM ads WHERE id=$1", int(body["id"]))
+    elif action == "review_test":
+        chat = (await db.settings())["review_chat"]
+        if not chat:
+            raise Fail("Avval guruh ID'sini kiritib, saqlang")
+        try:
+            await tg.bot.send_message(chat, "✅ AXISRA.UZ ORDERS: guruh ulandi.")
+        except Exception as e:
+            raise Fail(f"Guruhga yuborilmadi: {str(e)[:150]}")
     elif action == "category_save":
         title = text_field(body, "title", "Nomi", 50)
         emoji = text_field(body, "emoji", "Emoji", 20, required=False) or "1f381"
@@ -323,10 +410,12 @@ async def admin_api(request) -> web.Response:
             p = await q.fetchrow("SELECT c.kind FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=$1", int(body["id"]))
         else:
             p = await q.fetchrow("SELECT kind FROM categories WHERE id=$1", int(body["category_id"]))
-        if not p or p["kind"] == "stars":
+        if not p or p["kind"] in ("stars", "steam"):
             raise Fail("Bu kategoriyaga mahsulot qo'shib bo'lmaydi")
         if p["kind"] == "premium" and value not in ("3", "6", "12"):
             raise Fail("Premium uchun qiymat 3, 6 yoki 12 (oy) bo'lishi kerak")
+        if p["kind"] == "capcut" and not (value.isdigit() and int(value) > 0):
+            raise Fail("CapCut uchun qiymat oylar soni: 1, 6, 12")
         if p["kind"] == "number":
             value = value.lower()
             if not re.fullmatch("[a-z]{2}", value):
@@ -344,7 +433,7 @@ async def admin_api(request) -> web.Response:
         out["fragment"] = fragment_auto.configured()
     elif action == "settings_save":
         new = {k: str(v).strip()[:100] for k, v in body["settings"].items() if k in db.DEFAULT_SETTINGS}
-        for k in ("star_price", "star_min", "star_max", "topup_min", "topup_max"):
+        for k in ("star_price", "star_min", "star_max", "topup_min", "topup_max", "usd_rate", "steam_min", "steam_max"):
             if k in new and (not new[k].isdigit() or int(new[k]) <= 0):
                 raise Fail("Narx va limitlar musbat son bo'lishi kerak")
         if int(new.get("star_min", 50)) < 50:
@@ -382,14 +471,26 @@ async def health(_):
 
 
 IMAGES = ("premium.gif", "stars.gif", "premium_s.png", "stars_s.png", "roblox.png", "robux.png", "pubg.png",
-          "uc.jpg", "phone.jpg")
+          "uc.jpg", "phone.jpg", "phone1.jpg", "stars1.jpg", "stars2.jpg", "premium1.jpg", "premium2.jpg",
+          "capcut.png", "steam1.jpg", "axisrauzlogo.jpg", "capcutvideo.mp4")
+
+
+def find_file(name: str) -> Path | None:
+    """Katta-kichik harf farqi va .jpg/.jpeg/.png adashishini kechiradi."""
+    name = name.lower()
+    if name not in IMAGES:
+        return None
+    files = {p.name.lower(): p for p in ROOT.iterdir() if p.is_file()}
+    stem, ext = name.rsplit(".", 1)
+    options = [name] + ([f"{stem}.{e}" for e in ("jpg", "jpeg", "png")] if ext in ("jpg", "png") else [])
+    return next((files[o] for o in options if o in files), None)
 
 
 async def image(request):
-    path = ROOT / request.match_info["name"]
-    if request.match_info["name"] not in IMAGES or not path.is_file():
+    path = find_file(request.match_info["name"])
+    if not path:
         raise web.HTTPNotFound()
-    return web.FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
+    return web.FileResponse(path, headers={"Cache-Control": "public, max-age=3600"})
 
 
 async def recover():
@@ -412,7 +513,10 @@ def make_app() -> web.Application:
     app.router.add_post("/api/topup", topup_create)
     app.router.add_post("/api/topup/receipt", topup_receipt)
     app.router.add_post("/api/topup/cancel", topup_cancel)
+    app.router.add_post("/api/review", review)
+    app.router.add_post("/api/admin/ad_upload", ad_upload)
     app.router.add_post("/api/admin/{action}", admin_api)
+    app.router.add_get("/ad/{id:\\d+}", ad_image)
     return app
 
 
