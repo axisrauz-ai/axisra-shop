@@ -21,12 +21,42 @@ from aiohttp import web
 import bot as tg
 import db
 import fragment_auto
+import steam_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("web")
 ROOT = Path(__file__).parent
 locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 STEAM_LOGIN = re.compile(r"^[A-Za-z0-9_]{3,64}$")
+CHECK_DOWN = "Loginni hozir tekshirib bo'lmadi. Birozdan keyin urinib ko'ring"
+last_check: dict[int, float] = {}
+last_alert = 0.0
+
+
+async def login_exists(login: str) -> bool:
+    global last_alert
+    try:
+        return await steam_check.can_refill(login)
+    except Exception as e:
+        log.warning("Steam login tekshiruvi ishlamadi: %r", e)
+        if time.monotonic() - last_alert > 900 or not last_alert:
+            last_alert = time.monotonic()
+            tg.background(tg.say_admins("⚠️ Steam login tekshiruvi ishlamayapti (FAZER_API_KEY yoki tarifni tekshiring):\n"
+                                        f"<code>{tg.esc(str(e)[:250] or type(e).__name__)}</code>"))
+        raise Fail(CHECK_DOWN)
+
+
+async def steam_login_check(request) -> web.Response:
+    body, uid = await request.json(), request["user"]["id"]
+    login = str(body.get("login", "")).strip()
+    if not steam_check.configured() or not STEAM_LOGIN.match(login):
+        raise Fail("Tekshirib bo'lmaydi")
+    if time.monotonic() - last_check.get(uid, -9.0) < 1:
+        raise Fail("Biroz kuting va qayta yozing")
+    last_check[uid] = time.monotonic()
+    return web.json_response({"found": await login_exists(login)})
+
+
 USERNAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
 
 
@@ -101,6 +131,7 @@ async def state(request) -> web.Response:
         "admin": admin, "settings": {k: s[k] for k in keys},
         "categories": rows(cats), "products": rows(prods), "orders": rows(orders),
         "topup": dict(topup) if topup else None,
+        "steam_check": steam_check.configured(),
         "ads": rows(await db.pool.fetch("SELECT id,link FROM ads WHERE active ORDER BY id")),
     })
 
@@ -202,7 +233,10 @@ async def buy(request) -> web.Response:
             login = text_field(body, "login", "Steam login", 64)
             if not STEAM_LOGIN.match(login):
                 raise Fail("Email emas, Steam loginini yozing (lotin harf, raqam, _)")
+            if steam_check.configured() and not await login_exists(login):
+                raise Fail("Bunday Steam login topilmadi yoki uni to'ldirib bo'lmaydi")
             data["steam_login"], data["usd"] = login, value
+            data["checked"] = "avtomatik o'tgan" if steam_check.configured() else ""
         else:
             data["field_value"] = text_field(body, "field_value", "Ma'lumot", 300)
         o = await db.buy(uid, kind, title, price, data, status)
@@ -470,7 +504,7 @@ async def health(_):
     return web.Response(text="ok")
 
 
-IMAGES = ("premium.gif", "stars.gif", "premium_s.png", "stars_s.png", "roblox.png", "robux.png", "pubg.png",
+IMAGES = ("roblox.png", "robux.png", "pubg.png",
           "uc.jpg", "phone.jpg", "phone1.jpg", "stars1.jpg", "stars2.jpg", "premium1.jpg", "premium2.jpg",
           "capcut.png", "steam1.jpg", "axisrauzlogo.jpg", "capcutvideo.mp4")
 
@@ -483,6 +517,8 @@ def find_file(name: str) -> Path | None:
     files = {p.name.lower(): p for p in ROOT.iterdir() if p.is_file()}
     stem, ext = name.rsplit(".", 1)
     options = [name] + ([f"{stem}.{e}" for e in ("jpg", "jpeg", "png")] if ext in ("jpg", "png") else [])
+    if name == "premium1.jpg":
+        options += ["premiun1.jpg", "premiun1.jpeg", "premiun1.png"]
     return next((files[o] for o in options if o in files), None)
 
 
@@ -514,6 +550,7 @@ def make_app() -> web.Application:
     app.router.add_post("/api/topup/receipt", topup_receipt)
     app.router.add_post("/api/topup/cancel", topup_cancel)
     app.router.add_post("/api/review", review)
+    app.router.add_post("/api/steam_check", steam_login_check)
     app.router.add_post("/api/admin/ad_upload", ad_upload)
     app.router.add_post("/api/admin/{action}", admin_api)
     app.router.add_get("/ad/{id:\\d+}", ad_image)
