@@ -159,7 +159,6 @@ box-shadow:0 10px 40px rgba(0,0,0,.28);transform:translateY(-180%);transition:.4
 .rate{display:inline-flex;align-items:center;gap:6px;background:rgba(52,199,89,.16);color:var(--green);border-radius:99px;padding:7px 13px;font-weight:700;font-size:14px}
 .helplink{color:var(--orange);font-size:13px;font-weight:600;text-decoration:underline;padding:8px 14px}
 .err{color:var(--red);font-size:13px;padding:6px 14px;min-height:28px}
-.err.good{color:var(--green);font-weight:700}.err.busy{color:var(--sub)}
 .btn.off{background:var(--fill);color:var(--sub)}
 .xbtn{float:right;width:32px;height:32px;border-radius:50%;background:var(--fill);font-weight:700}
 .sheet video{width:100%;max-height:68vh;border-radius:16px;background:#000}
@@ -228,6 +227,7 @@ async function api(path, body = {}) {
       headers: {"X-Init-Data": TG.initData, ...(isForm ? {} : {"Content-Type": "application/json"})}});
   } catch (e) { throw new Error("Internet aloqasini tekshiring") }
   const d = await r.json().catch(() => ({error: "Server javob bermadi"}));
+  if (d.error === "SUB") { closeSheet(); load(); throw new Error("Avval kanalga obuna bo'ling") }
   if (!r.ok || d.error) throw new Error(d.error || "Xato");
   return d;
 }
@@ -236,7 +236,7 @@ async function guard(btn, fn) {
   try { await fn() } catch (e) { e.message === "NO_MONEY" ? noMoney() : toast(e.message, "error") }
   finally { if (btn) btn.disabled = false }
 }
-async function load() { actions++; S = await api("state"); render() }
+async function load(body) { actions++; S = await api("state", body); render() }
 
 /* ---------- umumiy ---------- */
 function sheet(html) {
@@ -498,17 +498,6 @@ function playVideo() {
 
 /* ---------- Steam ---------- */
 const STEAM_RE = /^[A-Za-z0-9_]{3,64}$/;
-let steamState = {login: "", state: ""}, steamTimer = 0;  // "", wait, ok, no, down
-function askLogin(login) {
-  steamState = {login, state: "wait"};
-  clearTimeout(steamTimer);
-  steamTimer = setTimeout(async () => {
-    let state = "down", note = "";
-    try { state = (await api("steam_check", {login})).found ? "ok" : "no" } catch (e) { note = e.message }
-    if (steamState.login === login) { steamState = {login, state, note}; steamCheck() }
-  }, 1100);
-}
-function retryLogin() { steamState = {login: "", state: ""}; steamCheck() }
 const cents = () => Math.round((parseFloat(draft.usd) || 0) * 100);
 const steamPrice = () => Math.floor((cents() * +S.settings.usd_rate + 50) / 100);
 function steamPage(c) {
@@ -540,17 +529,9 @@ function steamCheck() {
   const s = S.settings, c = cents(), login = draft.slogin || "";
   const amountOk = c >= s.steam_min * 100 && c <= s.steam_max * 100, loginOk = STEAM_RE.test(login);
   $("#amerr").textContent = c && !amountOk ? `Summa ${s.steam_min}$ dan ${s.steam_max}$ gacha bo'lsin` : "";
-  let st = "ok", msg = !login || loginOk ? "" : login.includes("@") ? "Bu email. Steam loginini yozing" : "Login 3 ta belgidan uzun, lotin harf, raqam yoki _ bo'lsin";
-  if (S.steam_check && loginOk) {
-    if (steamState.login !== login) askLogin(login);
-    st = steamState.state;
-    msg = st === "wait" ? "Login tekshirilmoqda…" : st === "ok" ? "Login topildi" : st === "no" ? "Bunday login topilmadi yoki to'ldirib bo'lmaydi" : steamState.note;
-  }
-  const el = $("#lgerr");
-  el.className = "err " + (st === "ok" && loginOk ? "good" : st === "wait" && loginOk ? "busy" : "");
-  el.innerHTML = esc(msg) + (st === "down" && loginOk ? ' <button class="helplink" onclick="retryLogin()">Qayta tekshirish</button>' : "");
+  $("#lgerr").textContent = !login || loginOk ? "" : login.includes("@") ? "Bu email. Steam loginini yozing" : "Login 3 ta belgidan uzun, lotin harf, raqam yoki _ bo'lsin";
   $("#ssum").textContent = money(amountOk ? steamPrice() : 0);
-  const b = $("#sbtn"); b.disabled = !(amountOk && loginOk && st === "ok"); b.classList.toggle("off", b.disabled);
+  const b = $("#sbtn"); b.disabled = !(amountOk && loginOk); b.classList.toggle("off", b.disabled);
 }
 function loginHelp() {
   sheet(`<button class="xbtn" onclick="closeSheet()">✕</button><h3>Steam login qayerda?</h3>
@@ -618,7 +599,7 @@ const askCode = (btn, id) => guard(btn, async () => { await api("order/code", {i
 const snapshot = () => JSON.stringify([S.user.balance, S.orders.map(o => [o.id, o.status, o.number, o.code, o.acc_login]), S.topup]);
 let refreshing = false;
 async function refresh() {
-  if (refreshing || !S) return;
+  if (refreshing || !S || S.sub) return;
   refreshing = true;
   try {
     const before = snapshot(), seq = actions, fresh = await api("state");
@@ -680,7 +661,7 @@ async function copy(t) {
 
 /* ---------- admin ---------- */
 let A = {};
-const ATABS = {stats: ["chart","Hisobot"], orders: ["list","Buyurtma"], users: ["users","Userlar"], goods: ["box","Mahsulot"], cast: ["send","Xabar"], ads: ["play","Reklama"], set: ["gear","Sozlama"]};
+const ATABS = {stats: ["chart","Hisobot"], orders: ["list","Buyurtma"], users: ["users","Userlar"], goods: ["box","Mahsulot"], cast: ["send","Xabar"], ads: ["play","Reklama"], subs: ["users","Obuna"], set: ["gear","Sozlama"]};
 function admin() {
   setTimeout(adminLoad);
   return `<h1>Admin panel</h1><div class="chips">${Object.entries(ATABS).map(([k, v]) => `<button class="${k === adminTab ? "on" : ""}" onclick="adminTab='${k}';render()">${ic(v[0])} ${v[1]}</button>`).join("")}</div><div id="abody"></div>`;
@@ -722,6 +703,15 @@ async function adminLoad() {
         + `<h2>Yangi reklama (1.19:1, masalan 1074×900)</h2><div class="field"><input type="file" id="adfile" accept="image/*"></div>
         <div class="field"><select id="adlink">${Object.entries(L).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
         <button class="btn" onclick="uploadAd(this)">Reklama joylash</button>`;
+    } else if (t === "subs") {
+      const d = await api("admin/subs");
+      if (box()) box().innerHTML = (d.subs.length ? `<div class="card">${d.subs.map(c => `<div class="row"><span class="grow">${esc(c.title)}<br><small style="color:var(--sub)">${c.request ? "Zayavkali" : "Oddiy"} · ${esc(c.link)}</small></span>
+        <button class="mini" style="color:var(--red)" onclick="act(this,'sub_delete',{id:${c.id}},'Obunadan olib tashlansinmi?')">O'chirish</button></div>`).join("")}</div>` : `<p class="center" style="color:var(--sub);padding:14px">Majburiy obuna yo'q</p>`)
+        + `<h2>Kanal yoki guruh qo'shish</h2><div class="warn" style="margin:0 0 10px">Avval botni o'sha kanal/guruhga <b>admin</b> qiling. Shunda bot sizga tayyor qo'shish tugmasini ham yuboradi.</div>
+        <div class="field"><input id="sch" placeholder="@kanal yoki -100… ID" autocapitalize="off"></div>
+        <div class="field"><input id="slink" placeholder="Havola (bo'sh qoldirsa bot o'zi qiladi)" autocapitalize="off"></div>
+        <div class="field"><select id="sreq"><option value="">Oddiy obuna</option><option value="1">Zayavkali (so'rov yuboriladi)</option></select></div>
+        <button class="btn" onclick="addSub(this)">Qo'shish</button>`;
     } else if (t === "cast") {
       if (box()) box().innerHTML = `<div class="field"><textarea id="msg" rows="6" placeholder="Hamma userlarga boradigan xabar"></textarea></div>
         <button class="btn" onclick="act(this,'broadcast',{text:$('#msg').value},'Hammaga yuborilsinmi?','Yuborish boshlandi')">Yuborish</button>`;
@@ -793,6 +783,10 @@ function editProd(cid, id) {
   $("#ok").onclick = e => act(e.target, "product_save", {id, category_id: cid, title: $("#p_title").value,
     price: $("#p_price").value.replace(/\D/g, ""), value: $("#p_value").value});
 }
+const addSub = btn => guard(btn, async () => {
+  const r = await api("admin/sub_add", {chat: $("#sch").value, link: $("#slink").value, request: !!$("#sreq").value});
+  toast(r.title + " qo'shildi"); await load();
+});
 const uploadAd = btn => guard(btn, async () => {
   const f = $("#adfile").files[0];
   if (!f) throw new Error("Rasm tanlang");
@@ -803,7 +797,18 @@ const saveSettings = btn => act(btn, "settings_save", {settings: Object.fromEntr
 const showWallet = btn => guard(btn, async () => { const d = await api("admin/wallet"); sheet(`<h3>Hamyon</h3><p style="white-space:pre-line;word-break:break-all">${esc(d.wallet)}</p>`) });
 
 /* ---------- chizish ---------- */
+function subGate() {
+  $("#app").innerHTML = `<main><div class="center" style="padding-top:36px">${bigIcon("users", "var(--blue)")}<h3>Avval obuna bo'ling</h3>
+    <p style="color:var(--sub)">Do'kondan foydalanish uchun quyidagilarga kiring. Zayavkali bo'lsa, so'rov yuborish kifoya.</p></div>
+    <div class="card" style="margin:16px 0">${S.sub.map((c, i) => `<button class="row" onclick="openSub(${i})">${ic(c.request ? "users" : "send", "font-size:22px")}
+      <span class="grow">${esc(c.title)}</span><b style="color:var(--blue)">${c.request ? "Zayavka" : "Obuna"}</b></button>`).join("")}</div>
+    <button class="btn" onclick="checkSub(this)">Tekshirish</button></main>`;
+}
+const openSub = i => TG.openTelegramLink(S.sub[i].link);
+const checkSub = btn => guard(btn, async () => { await load({fresh: true}); if (S.sub) toast("Hali obuna bo'lmadingiz", "error") });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S?.sub) load({fresh: true}).catch(() => {}) });
 function render() {
+  if (S.sub) return subGate();
   const u = S.user, c = page && cat(page);
   let body;
   if (tab === "home" && c) body = `<button class="back" onclick="goBack()">‹ Orqaga</button>` + (c.kind === "stars" ? starsPage(c) : c.kind === "premium" ? premiumPage(c) : c.kind === "capcut" ? capcutPage(c) : c.kind === "steam" ? steamPage(c) : listPage(c));
@@ -848,8 +853,7 @@ try { TG.BackButton.onClick(goBack) } catch (e) {}
 // Ilovaga qaytganda darhol yangilash
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh() });
 const wanted = +new URLSearchParams(location.search).get("order");
-load().then(() => { if (wanted && S.orders.some(o => o.id === wanted)) { tab = "orders"; render(); openOrder(wanted) } }).catch(e => $("#app").innerHTML = `<div class="center" style="padding:80px 24px">${bigIcon("warn", "var(--orange)")}<h3>${esc(e.message)}</h3><button class="btn" onclick="location.reload()">Qayta urinish</button></div>`);
+load().then(() => { if (wanted && S.orders?.some(o => o.id === wanted)) { tab = "orders"; render(); openOrder(wanted) } }).catch(e => $("#app").innerHTML = `<div class="center" style="padding:80px 24px">${bigIcon("warn", "var(--orange)")}<h3>${esc(e.message)}</h3><button class="btn" onclick="location.reload()">Qayta urinish</button></div>`);
 </script>
 </body>
 </html>
-
