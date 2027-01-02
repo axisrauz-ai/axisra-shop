@@ -1,6 +1,7 @@
 """PostgreSQL bilan ishlash (jadvallar, boshlang'ich narxlar, balans)."""
 import json
 import re
+from pathlib import Path
 
 import asyncpg
 
@@ -26,11 +27,16 @@ CREATE TABLE IF NOT EXISTS topups(
   pay_amount BIGINT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting',
   created TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ads(
+  id SERIAL PRIMARY KEY, image BYTEA NOT NULL, mime TEXT NOT NULL, link TEXT NOT NULL DEFAULT '',
+  active BOOLEAN NOT NULL DEFAULT TRUE);
+CREATE SEQUENCE IF NOT EXISTS review_seq;
 """
 
 DEFAULT_SETTINGS = {
     "card_number": "5614 6826 1949 0776", "card_holder": "", "star_price": "200", "star_min": "50", "star_max": "10000",
     "topup_min": "5000", "topup_max": "10000000", "auto_fragment": "1", "maintenance": "0", "support": "axisra",
+    "usd_rate": "13000", "steam_min": "100", "steam_max": "500", "review_chat": "", "ny_banner": "1",
 }
 
 SEED = [
@@ -81,6 +87,24 @@ async def init(url: str):
                     await c.execute(
                         "INSERT INTO products(category_id,title,price,value,sort) VALUES($1,$2,$3,$4,$5)",
                         cid, t, price, value, j)
+        await _add_new(c)
+
+
+async def _add_new(c):
+    """Keyin qo'shilgan bo'limlar: eski bazaga ham bir marta qo'shiladi."""
+    if not await c.fetchval("SELECT 1 FROM categories WHERE kind='steam'"):
+        await c.execute("INSERT INTO categories(kind,title,emoji,sort) VALUES('steam','Steam to''ldirish','1f3ae',5)")
+    if not await c.fetchval("SELECT 1 FROM categories WHERE kind='capcut'"):
+        cid = await c.fetchval("INSERT INTO categories(kind,title,emoji,sort) VALUES('capcut','CapCut Pro','1f3ac',6) RETURNING id")
+        for j, (months, price) in enumerate([(1, 45000), (6, 155000), (12, 290000)]):
+            await c.execute("INSERT INTO products(category_id,title,price,value,sort) VALUES($1,$2,$3,$4,$5)",
+                            cid, f"{months} oylik", price, str(months), j)
+    # tayyor reklamalar faqat bir marta qo'yiladi (admin o'chirsa qaytib kelmaydi)
+    for name, link in (("reklama_steam.jpg", "steam"), ("reklama_stars.jpg", "stars")):
+        path, key = Path(__file__).parent / name, "seeded:" + name
+        if path.is_file() and not await c.fetchval("SELECT 1 FROM settings WHERE key=$1", key):
+            await c.execute("INSERT INTO ads(image,mime,link) VALUES($1,'image/jpeg',$2)", path.read_bytes(), link)
+            await c.execute("INSERT INTO settings VALUES($1,'1')", key)
 
 
 async def settings() -> dict:
