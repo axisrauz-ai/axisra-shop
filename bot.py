@@ -2,13 +2,14 @@
 import asyncio
 import html
 import json
+import time
 import logging
 import os
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import Command, CommandStart
-from aiogram.types import (BufferedInputFile, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup,
+from aiogram.types import (BufferedInputFile, CallbackQuery, ChatJoinRequest, ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup,
                            Message, WebAppInfo)
 
 import db
@@ -96,7 +97,7 @@ async def order_text(o) -> str:
     lines = [f"🧾 <b>Buyurtma #{o['id']}</b>", f"📦 {esc(o['title'])}", f"💵 {money(o['price'])}", await who(o["user_id"])]
     for key, label in [("target", "🎯 Kimga"), ("login", "🔑 Login"), ("password", "🔒 Parol"),
                        ("player_id", "🎮 PUBG ID"), ("field_value", "📝 Ma'lumot"), ("note", "💬 Izoh"),
-                       ("number", "📱 Raqam"), ("steam_login", "🎮 Steam login"), ("checked", "✅ Login tekshiruvi"), ("usd", "💲 Summa ($)"),
+                       ("number", "📱 Raqam"), ("steam_login", "🎮 Steam login"), ("usd", "💲 Summa ($)"),
                        ("warranty", "🛡 Kafolat")]:
         if d.get(key):
             lines.append(f"{label}: <code>{esc(d[key])}</code>")
@@ -365,15 +366,186 @@ async def send_code(oid: int, code: str, password: str | None) -> bool:
     return True
 
 
+# ---------------- Majburiy obuna ----------------
+
+member_cache: dict[tuple[int, int], tuple[float, bool]] = {}
+sub_alerts: dict[int, float] = {}
+
+
+def forget(uid: int, chat_id: int):
+    member_cache.pop((uid, chat_id), None)
+
+
+async def is_subscribed(ch, uid: int, fresh: bool) -> bool:
+    chat_id, now = ch["chat_id"], time.monotonic()
+    hit = member_cache.get((uid, chat_id))
+    if hit and not fresh and now - hit[0] < (60 if hit[1] else 5):
+        return hit[1]
+    try:
+        m = await bot.get_chat_member(chat_id, uid)
+        status = m.status
+        ok = status in ("member", "administrator", "creator") or (status == "restricted" and m.is_member)
+    except Exception as e:
+        text = str(e).lower()
+        if "user not found" in text or "participant" in text:
+            status, ok = "left", False
+        else:  # bot kanaldan chiqarilgan bo'lsa do'kon yopilib qolmasin, adminga xabar beramiz
+            log.warning("Obunani tekshirib bo'lmadi (%s): %s", chat_id, e)
+            if now - sub_alerts.get(chat_id, -1e9) > 900:
+                sub_alerts[chat_id] = now
+                background(say_admins(f"⚠️ <b>{esc(ch['title'])}</b> obunasini tekshirib bo'lmayapti. "
+                                      "Botni u yerga qayta admin qiling yoki ro'yxatdan o'chiring."))
+            return True
+    if not ok and status == "left" and ch["request"]:  # zayavka yuborgan bo'lsa yetarli
+        ok = bool(await db.pool.fetchval("SELECT 1 FROM join_requests WHERE chat_id=$1 AND user_id=$2", chat_id, uid))
+    if len(member_cache) > 20000:
+        member_cache.clear()
+    member_cache[(uid, chat_id)] = (now, ok)
+    return ok
+
+
+async def missing_subs(uid: int, fresh: bool = False) -> list[dict]:
+    if uid in ADMINS:
+        return []
+    channels = await db.pool.fetch("SELECT * FROM channels ORDER BY id")
+    return [{"title": ch["title"], "link": ch["link"], "request": ch["request"]}
+            for ch in channels if not await is_subscribed(ch, uid, fresh)]
+
+
+def sub_keyboard(missing: list[dict]) -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(text=("📝 Zayavka: " if c["request"] else "📢 ") + c["title"][:40], url=c["link"])]
+            for c in missing]
+    rows.append([InlineKeyboardButton(text="✅ Tekshirish", callback_data="sub:check")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+SUB_TEXT = ("🔒 <b>Botdan foydalanish uchun avval obuna bo'ling.</b>\n\n"
+            "Pastdagi tugmalar orqali kiring (zayavkali bo'lsa, so'rov yuborish kifoya), "
+            "keyin <b>Tekshirish</b> ni bosing.")
+
+
+async def add_channel(ref: str, link: str, request: bool) -> str:
+    """Kanal/guruhni majburiy obunaga qo'shadi. Xato bo'lsa ValueError (o'zbekcha matn bilan)."""
+    ref, link = str(ref).strip(), str(link).strip()
+    if ref.startswith("https://t.me/"):
+        ref = ref.removeprefix("https://t.me/").strip("/")
+    if ref.startswith("+") or ref.startswith("joinchat"):
+        raise ValueError("Yopiq havoladan kanalni aniqlab bo'lmaydi. Botni kanalga admin qiling: bot sizga qo'shish tugmasini yuboradi")
+    if link and not link.startswith("https://t.me/"):
+        raise ValueError("Havola https://t.me/ bilan boshlansin")
+    chat_ref = int(ref) if ref.lstrip("-").isdigit() else "@" + ref.lstrip("@")
+    try:
+        chat = await bot.get_chat(chat_ref)
+        me = await bot.me()
+        mine = await bot.get_chat_member(chat.id, me.id)
+    except Exception:
+        raise ValueError("Kanal topilmadi yoki bot unga qo'shilmagan. Avval botni admin qiling")
+    if chat.type not in ("channel", "group", "supergroup"):
+        raise ValueError("Faqat kanal yoki guruh qo'shiladi")
+    if mine.status != "administrator":
+        raise ValueError("Bot bu kanal/guruhda admin emas")
+    if await db.pool.fetchval("SELECT count(*) FROM channels WHERE chat_id<>$1", chat.id) >= 10:
+        raise ValueError("Ko'pi bilan 10 ta")
+    if request and not mine.can_invite_users:
+        raise ValueError("Zayavkalarni ko'rishi uchun botga 'foydalanuvchi taklif qilish' huquqini bering")
+    if not link:
+        if chat.username and not request:
+            link = f"https://t.me/{chat.username}"
+        else:
+            try:
+                invite = await bot.create_chat_invite_link(chat.id, name="Majburiy obuna", creates_join_request=request)
+            except Exception:
+                raise ValueError("Havola yaratib bo'lmadi. Botga 'foydalanuvchi taklif qilish' huquqini bering")
+            link = invite.invite_link
+    await db.pool.execute(
+        "INSERT INTO channels(chat_id,title,link,request) VALUES($1,$2,$3,$4) "
+        "ON CONFLICT(chat_id) DO UPDATE SET title=$2, link=$3, request=$4", chat.id, chat.title or "Kanal", link, request)
+    member_cache.clear()
+    return chat.title or "Kanal"
+
+
+@router.chat_join_request()
+async def join_request(r: ChatJoinRequest):
+    if await db.pool.fetchval("SELECT 1 FROM channels WHERE chat_id=$1", r.chat.id):
+        await db.pool.execute("INSERT INTO join_requests VALUES($1,$2) ON CONFLICT DO NOTHING", r.chat.id, r.from_user.id)
+        forget(r.from_user.id, r.chat.id)
+
+
+@router.chat_member()
+async def member_changed(u: ChatMemberUpdated):
+    uid = u.new_chat_member.user.id  # qo'shildi yoki chiqib ketdi: eski zayavka endi hisobga olinmaydi
+    await db.pool.execute("DELETE FROM join_requests WHERE chat_id=$1 AND user_id=$2", u.chat.id, uid)
+    forget(uid, u.chat.id)
+
+
+@router.my_chat_member()
+async def bot_promoted(u: ChatMemberUpdated):
+    if u.chat.type == "private" or u.from_user.id not in ADMINS:
+        return
+    if u.new_chat_member.status != "administrator" or u.old_chat_member.status == "administrator":
+        return
+    await say(u.from_user.id, f"✅ Bot <b>{esc(u.chat.title)}</b> ga admin bo'ldi.\n🆔 <code>{u.chat.id}</code>\n\n"
+              "Majburiy obunaga qo'shaymi?",
+              kb([("➕ Oddiy obuna", f"sub:add:{u.chat.id}:0")], [("➕ Zayavkali obuna", f"sub:add:{u.chat.id}:1")]))
+
+
+@router.callback_query(F.data.startswith("sub:add:"))
+async def sub_add_button(c: CallbackQuery):
+    if c.from_user.id not in ADMINS:
+        return await c.answer("Ruxsat yo'q", show_alert=True)
+    _, _, chat_id, request = c.data.split(":")
+    try:
+        title = await add_channel(chat_id, "", request == "1")
+    except ValueError as e:
+        return await c.answer(str(e)[:190], show_alert=True)
+    await c.answer("Qo'shildi ✅")
+    if isinstance(c.message, Message):
+        await c.message.edit_text(f"✅ <b>{esc(title)}</b> majburiy obunaga qo'shildi.")
+
+
+@router.callback_query(F.data == "sub:check")
+async def sub_check(c: CallbackQuery):
+    missing = await missing_subs(c.from_user.id, fresh=True)
+    if missing:
+        await c.answer("Hali hammasiga obuna bo'lmadingiz ❗️", show_alert=True)
+        if isinstance(c.message, Message):
+            try:
+                await c.message.edit_reply_markup(reply_markup=sub_keyboard(missing))
+            except Exception:
+                pass  # tugmalar o'zgarmagan
+        return
+    await c.answer("Rahmat ✅")
+    u = await db.user(c.from_user.id)
+    if isinstance(c.message, Message):
+        await c.message.delete()
+    await say(c.from_user.id, welcome(c.from_user.first_name, u["balance"] if u else 0), app_button())
+
+
+async def sub_gate(handler, m: Message, data):
+    if m.chat.type == "private" and m.from_user and m.from_user.id not in ADMINS:
+        u = await db.upsert_user(m.from_user.id, m.from_user.username, m.from_user.full_name)
+        if not u["banned"]:
+            missing = await missing_subs(m.from_user.id)
+            if missing:
+                return await m.answer(SUB_TEXT, reply_markup=sub_keyboard(missing))
+    return await handler(m, data)
+
+
+router.message.outer_middleware(sub_gate)
+
+
+def welcome(first_name: str, balance: int) -> str:
+    return (f"❄️ <b>Assalomu alaykum, {esc(first_name)}!</b>\n\n"
+            "⭐ Telegram Stars va 💎 Premium\n🎮 Roblox Robux, PUBG UC, Steam\n📱 Telegram raqamlar, CapCut Pro\n\n"
+            f"💰 Balansingiz: <b>{money(balance)}</b>")
+
+
 @router.message(CommandStart())
 async def start(m: Message):
     u = await db.upsert_user(m.from_user.id, m.from_user.username, m.from_user.full_name)
     if u["banned"]:
         return await m.answer("⛔️ Siz bloklangansiz.")
-    text = (f"❄️ <b>Assalomu alaykum, {esc(m.from_user.first_name)}!</b>\n\n"
-            "⭐ Telegram Stars va 💎 Premium\n🎮 Roblox Robux, PUBG UC\n📱 Telegram raqamlar\n\n"
-            f"💰 Balansingiz: <b>{money(u['balance'])}</b>")
-    await m.answer(text, reply_markup=app_button())
+    await m.answer(welcome(m.from_user.first_name, u["balance"]), reply_markup=app_button())
 
 
 @router.message(Command("cancel"), F.from_user.id.in_(ADMINS))
