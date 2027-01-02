@@ -21,42 +21,12 @@ from aiohttp import web
 import bot as tg
 import db
 import fragment_auto
-import steam_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("web")
 ROOT = Path(__file__).parent
 locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 STEAM_LOGIN = re.compile(r"^[A-Za-z0-9_]{3,64}$")
-CHECK_DOWN = "Loginni hozir tekshirib bo'lmadi. Birozdan keyin urinib ko'ring"
-last_check: dict[int, float] = {}
-last_alert = 0.0
-
-
-async def login_exists(login: str) -> bool:
-    global last_alert
-    try:
-        return await steam_check.can_refill(login)
-    except Exception as e:
-        log.warning("Steam login tekshiruvi ishlamadi: %r", e)
-        if time.monotonic() - last_alert > 900 or not last_alert:
-            last_alert = time.monotonic()
-            tg.background(tg.say_admins("⚠️ Steam login tekshiruvi ishlamayapti (FAZER_API_KEY yoki tarifni tekshiring):\n"
-                                        f"<code>{tg.esc(str(e)[:250] or type(e).__name__)}</code>"))
-        raise Fail(CHECK_DOWN)
-
-
-async def steam_login_check(request) -> web.Response:
-    body, uid = await request.json(), request["user"]["id"]
-    login = str(body.get("login", "")).strip()
-    if not steam_check.configured() or not STEAM_LOGIN.match(login):
-        raise Fail("Tekshirib bo'lmaydi")
-    if time.monotonic() - last_check.get(uid, -9.0) < 1:
-        raise Fail("Biroz kuting va qayta yozing")
-    last_check[uid] = time.monotonic()
-    return web.json_response({"found": await login_exists(login)})
-
-
 USERNAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
 
 
@@ -91,6 +61,8 @@ async def api_guard(request: web.Request, handler):
         if request.path.startswith("/api/admin/") and not is_admin:
             raise Fail("Ruxsat yo'q")
         request["user"], request["admin"] = user, is_admin
+        if not is_admin and request.path != "/api/state" and await tg.missing_subs(user["id"]):
+            raise Fail("SUB")
         return await handler(request)
     except Fail as e:
         return web.json_response({"error": str(e)}, status=400)
@@ -110,6 +82,10 @@ def rows(records) -> list[dict]:
 
 async def state(request) -> web.Response:
     user, admin = await db.user(request["user"]["id"]), request["admin"]
+    body = await request.json() if request.can_read_body else {}
+    missing = await tg.missing_subs(user["id"], fresh=bool(body.get("fresh")))
+    if missing:
+        return web.json_response({"sub": missing})
     s = await db.settings()
     cats = await db.pool.fetch("SELECT * FROM categories WHERE active OR $1 ORDER BY sort,id", admin)
     prods = await db.pool.fetch("SELECT * FROM products WHERE active ORDER BY sort,id")
@@ -131,7 +107,6 @@ async def state(request) -> web.Response:
         "admin": admin, "settings": {k: s[k] for k in keys},
         "categories": rows(cats), "products": rows(prods), "orders": rows(orders),
         "topup": dict(topup) if topup else None,
-        "steam_check": steam_check.configured(),
         "ads": rows(await db.pool.fetch("SELECT id,link FROM ads WHERE active ORDER BY id")),
     })
 
@@ -233,10 +208,8 @@ async def buy(request) -> web.Response:
             login = text_field(body, "login", "Steam login", 64)
             if not STEAM_LOGIN.match(login):
                 raise Fail("Email emas, Steam loginini yozing (lotin harf, raqam, _)")
-            if steam_check.configured() and not await login_exists(login):
-                raise Fail("Bunday Steam login topilmadi yoki uni to'ldirib bo'lmaydi")
             data["steam_login"], data["usd"] = login, value
-            data["checked"] = "avtomatik o'tgan" if steam_check.configured() else ""
+
         else:
             data["field_value"] = text_field(body, "field_value", "Ma'lumot", 300)
         o = await db.buy(uid, kind, title, price, data, status)
@@ -425,6 +398,17 @@ async def admin_api(request) -> web.Response:
             await tg.bot.send_message(chat, "✅ AXISRA.UZ ORDERS: guruh ulandi.")
         except Exception as e:
             raise Fail(f"Guruhga yuborilmadi: {str(e)[:150]}")
+    elif action == "subs":
+        out["subs"] = rows(await q.fetch("SELECT id,title,link,request FROM channels ORDER BY id"))
+    elif action == "sub_add":
+        try:
+            out["title"] = await tg.add_channel(body.get("chat", ""), body.get("link", ""), bool(body.get("request")))
+        except ValueError as e:
+            raise Fail(str(e))
+    elif action == "sub_delete":
+        chat_id = await q.fetchval("DELETE FROM channels WHERE id=$1 RETURNING chat_id", int(body["id"]))
+        if chat_id:
+            await q.execute("DELETE FROM join_requests WHERE chat_id=$1", chat_id)
     elif action == "category_save":
         title = text_field(body, "title", "Nomi", 50)
         emoji = text_field(body, "emoji", "Emoji", 20, required=False) or "1f381"
@@ -550,7 +534,6 @@ def make_app() -> web.Application:
     app.router.add_post("/api/topup/receipt", topup_receipt)
     app.router.add_post("/api/topup/cancel", topup_cancel)
     app.router.add_post("/api/review", review)
-    app.router.add_post("/api/steam_check", steam_login_check)
     app.router.add_post("/api/admin/ad_upload", ad_upload)
     app.router.add_post("/api/admin/{action}", admin_api)
     app.router.add_get("/ad/{id:\\d+}", ad_image)
